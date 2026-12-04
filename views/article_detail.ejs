@@ -1,0 +1,35 @@
+<%- include('partials/auth_header', { pageTitle }) %>
+
+<% if (isPreview) { %>
+  <div class="auth-msg" style="background:#edf2d7;color:#3f531e;margin-bottom:16px;">
+    Mode Preview Admin — Artikel berstatus <strong><%= article.status %></strong>.
+  </div>
+<% } %>
+
+<a href="/artikel/" style="display:inline-block;margin-bottom:14px;font-size:13px;color:#6b0b0d;font-weight:700;text-decoration:none;">← Kembali ke Artikel</a>
+
+<p class="eyebrow">SOCIALYZE / <%= article.category ? article.category.name.toUpperCase() : 'INSIGHTS & STORIES' %></p>
+<h1><%= article.title %></h1>
+<p style="font-size:12px;color:#806b62;">
+  By <strong><%= article.author || 'Socialyze Team' %></strong> · <%= formatDateId(article.publishedAt || article.createdAt) %>
+</p>
+
+<% const imgSrc = article.uploadedImage || article.image; %>
+<% if (imgSrc) { %>
+  <img src="<%= imgSrc %>" alt="<%= article.title %>" style="width:100%;max-height:360px;object-fit:cover;border-radius:10px;margin:16px 0;">
+<% } %>
+
+<% if (article.excerpt) { %>
+  <p style="font-size:15px;font-weight:600;color:#430709;border-left:3px solid #6b0b0d;padding-left:12px;margin:14px 0;"><%= article.excerpt %></p>
+<% } %>
+
+<div style="line-height:1.8;font-size:14px;color:#291b14;">
+  <%- article.body %>
+</div>
+
+<div class="auth-actions" style="margin-top:28px;">
+  <a href="/artikel/">← Lihat Artikel Lainnya</a>
+  <a href="/">Kembali ke Beranda</a>
+</div>
+
+<%- include('partials/auth_footer') %>

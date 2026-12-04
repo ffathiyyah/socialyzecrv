@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Hasil Layanan — Socialyze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+  <style>
+    .admin-form-grid { display: grid; gap: 14px; }
+    .admin-form-grid label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: #430709; }
+    .admin-form-grid input:not([type="checkbox"]), .admin-form-grid textarea, .admin-form-grid select {
+      width: 100%; padding: 11px 13px; border: 1px solid rgba(67,7,9,0.22); border-radius: 6px; background: #fff; color: #291b14; font: 14px 'Space Grotesk', sans-serif;
+    }
+    .deliverable-files-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 12px;
+      background: #f7f0d2;
+      border-radius: 8px;
+      border: 1px solid rgba(67,7,9,0.12);
+    }
+    .deliverable-file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #fffdf7;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(67,7,9,0.1);
+      font-size: 13px;
+    }
+    .deliverable-file-row a {
+      color: #6b0b0d;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .deliverable-file-row a:hover { text-decoration: underline; }
+    .filter-toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+  <%- include('partials/admin_sidebar', { activeNav: 'results' }) %>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <button class="admin-mobile-toggle" id="adminMenuToggle" type="button" aria-label="Buka menu" aria-expanded="false">☰</button>
+      <div class="admin-breadcrumb">SOCIALYZE <span>/</span> ADMIN <span>/</span> KELOLA HASIL LAYANAN</div>
+      <a class="admin-view-site" href="/dashboard/">← Kembali ke Dashboard</a>
+    </header>
+
+    <div class="admin-content-wrap">
+      <% if (messages && messages.length) { %>
+        <div class="admin-alerts">
+          <% messages.forEach(function(msg) { %>
+            <div class="admin-alert <%= msg.type === 'error' ? 'error' : '' %>"><%= msg.text %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <!-- FORM UNGGAH HASIL PEKERJAAN -->
+      <section class="admin-panel" style="margin-bottom:22px;">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">DELIVERABLES UPLOAD</p>
+            <h2>Unggah Hasil Pekerjaan Pelanggan</h2>
+            <p>Pilih pesanan, unggah satu atau beberapa file hasil project, tambahkan catatan admin, dan perbarui status pengerjaan.</p>
+          </div>
+        </div>
+
+        <% if (orders.length) { %>
+          <form method="post" action="/dashboard/results/add/" enctype="multipart/form-data" class="admin-form-grid">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+              <label>Pilih Pesanan Pelanggan *
+                <select name="orderId" required>
+                  <option value="">— Pilih pesanan —</option>
+                  <% orders.forEach(function(ord) { %>
+                    <option value="<%= ord.id %>" <%= selectedOrderId === ord.id ? 'selected' : '' %>>
+                      <%= ord.reference %> · <%= ord.name %> (<%= ord.email %>) — [<%= ord.status %>]
+                    </option>
+                  <% }) %>
+                </select>
+              </label>
+              <label>Perbarui Status Pengerjaan Pesanan
+                <select name="orderStatus">
+                  <option value="">Biarkan status saat ini</option>
+                  <% ORDER_STATUSES.forEach(function(st) { %>
+                    <option value="<%= st %>"><%= st %></option>
+                  <% }) %>
+                </select>
+              </label>
+            </div>
+
+            <label>Judul Hasil Pekerjaan *
+              <input name="title" required placeholder="Contoh: Brand Guidelines & Logo Kit Final">
+            </label>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+              <label>Deskripsi Hasil Pekerjaan
+                <textarea name="description" rows="3" placeholder="Jelaskan isi deliverable atau rincian paket file yang dikirim..."></textarea>
+              </label>
+              <label>Catatan dari Admin untuk Klien
+                <textarea name="adminNotes" rows="3" placeholder="Contoh: Silakan unduh seluruh file master & PNG. Hubungi tim jika butuh penyesuaian minor."></textarea>
+              </label>
+            </div>
+
+            <label>File Hasil Pekerjaan (Mendukung multi-file, maks 25MB/file) *
+              <input type="file" name="files" multiple required>
+            </label>
+
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" class="admin-primary-button">Unggah &amp; Kirim ke Client Portal ↗</button>
+            </div>
+          </form>
+        <% } else { %>
+          <div class="admin-empty">
+            <span>❐</span>
+            <h3>Belum ada pesanan pelanggan</h3>
+            <p>Unggah hasil layanan akan tersedia setelah ada pesanan yang masuk.</p>
+          </div>
+        <% } %>
+      </section>
+
+      <!-- DAFTAR HASIL PEKERJAAN -->
+      <section class="admin-panel">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">CLIENT DELIVERABLES</p>
+            <h2>Daftar Hasil Layanan (<%= deliverables.length %>)</h2>
+            <p>Setiap deliverable terhubung langsung ke akun dan pesanan pelanggan.</p>
+          </div>
+          <form method="get" action="/dashboard/results/" class="filter-toolbar">
+            <select name="orderId" class="admin-status-select" onchange="this.form.submit()">
+              <option value="">Semua Pesanan</option>
+              <% orders.forEach(function(ord) { %>
+                <option value="<%= ord.id %>" <%= selectedOrderId === ord.id ? 'selected' : '' %>>
+                  <%= ord.reference %> · <%= ord.name %>
+                </option>
+              <% }) %>
+            </select>
+            <% if (selectedOrderId) { %>
+              <a href="/dashboard/results/" class="admin-small-button" style="text-decoration:none;background:#f7f0d2;color:#430709;">Reset Filter</a>
+            <% } %>
+          </form>
+        </div>
+
+        <div class="admin-order-list">
+          <% if (deliverables.length) { %>
+            <% deliverables.forEach(function(item) { %>
+              <article class="admin-order-card">
+                <div class="admin-order-main">
+                  <div>
+                    <span class="admin-order-ref">
+                      <%= item.orderReference %> · <%= item.customerEmail %> · <%= formatDateId(item.createdAt, true) %>
+                    </span>
+                    <h3><%= item.title %></h3>
+                    <% if (item.description) { %>
+                      <p style="margin-top:4px;"><%= item.description %></p>
+                    <% } %>
+                  </div>
+                  <span class="admin-consult-status">
+                    <%= item.order ? item.order.status : 'Pesanan Terhapus' %>
+                  </span>
+                </div>
+
+                <% if (item.adminNotes) { %>
+                  <p class="admin-order-note"><b>Catatan Admin:</b> <%= item.adminNotes %></p>
+                <% } %>
+
+                <div class="deliverable-files-list">
+                  <strong style="font:700 10px 'DM Mono',monospace;letter-spacing:0.8px;color:#6b0b0d;">
+                    FILE TERUNGGAH (<%= item.files.length %> FILE)
+                  </strong>
+                  <% item.files.forEach(function(f) { %>
+                    <div class="deliverable-file-row">
+                      <div>
+                        <strong><%= f.originalName %></strong>
+                        <small style="color:#806b62;margin-left:8px;"><%= formatFileSize(f.size) %></small>
+                      </div>
+                      <a href="/deliverables/download/<%= item.id %>/<%= f.id %>/">Unduh ⬇</a>
+                    </div>
+                  <% }) %>
+                </div>
+
+                <div class="admin-order-actions" style="margin-top:14px;">
+                  <a href="/dashboard/results/<%= item.id %>/edit/" class="admin-small-button" style="text-decoration:none;">Edit / Ganti File</a>
+                  <form method="post" action="/dashboard/results/<%= item.id %>/delete/" onsubmit="return confirm('Yakin ingin menghapus hasil layanan \"<%= item.title %>\" beserta semua filenya?');">
+                    <button type="submit" class="admin-delete-button">Hapus Deliverable</button>
+                  </form>
+                </div>
+              </article>
+            <% }) %>
+          <% } else { %>
+            <div class="admin-empty">
+              <span>❐</span>
+              <h3>Belum ada hasil layanan</h3>
+              <p>Gunakan formulir di atas untuk mengunggah file hasil pekerjaan pelanggan.</p>
+            </div>
+          <% } %>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="admin-sidebar-scrim" id="adminSidebarScrim"></div>
+<script>
+(() => {
+  const s = document.getElementById('adminSidebar'), t = document.getElementById('adminMenuToggle'), sc = document.getElementById('adminSidebarScrim');
+  t?.addEventListener('click', () => { const o = s.classList.toggle('is-open'); sc?.classList.toggle('is-visible', o); });
+  sc?.addEventListener('click', () => { s?.classList.remove('is-open'); sc?.classList.remove('is-visible'); });
+})();
+</script>
+</body>
+</html>

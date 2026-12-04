@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Pengguna — Socialyze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+  <%- include('partials/admin_sidebar', { activeNav: 'users' }) %>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <button class="admin-mobile-toggle" id="adminMenuToggle" type="button">☰</button>
+      <div class="admin-breadcrumb">SOCIALYZE <span>/</span> ADMIN <span>/</span> KELOLA PENGGUNA</div>
+      <a class="admin-view-site" href="/dashboard/">← Kembali ke Dashboard</a>
+    </header>
+
+    <div class="admin-content-wrap">
+      <% if (messages && messages.length) { %>
+        <div class="admin-alerts">
+          <% messages.forEach(function(msg) { %>
+            <div class="admin-alert <%= msg.type === 'error' ? 'error' : '' %>"><%= msg.text %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <section class="admin-panel">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">USER MANAGEMENT</p>
+            <h2>Kelola Pengguna (<%= totalUsers %>)</h2>
+            <p>Pantau akun pelanggan &amp; admin yang terdaftar, ubah peran, atau aktif/nonaktifkan akun.</p>
+          </div>
+        </div>
+
+        <div class="admin-order-list">
+          <% users.forEach(function(u) { %>
+            <article class="admin-order-card">
+              <div class="admin-order-main">
+                <div>
+                  <span class="admin-order-ref">
+                    @<%= u.username %> · <%= u.isStaff ? 'ADMIN / STAFF' : 'PELANGGAN' %> · BERGABUNG <%= formatDateId(u.createdAt) %>
+                  </span>
+                  <h3><%= [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username %></h3>
+                  <p><%= u.email %> <span>·</span> <%= u.phone || 'Belum ada nomor WA' %> <span>·</span> <%= u.orderCount %> Pesanan</p>
+                </div>
+                <span class="admin-consult-status" style="background:<%= u.isActive ? '#e8efd8' : '#f8dddd' %>;color:<%= u.isActive ? '#31502b' : '#8a1717' %>;">
+                  <%= u.isActive ? 'Aktif' : 'Nonaktif' %>
+                </span>
+              </div>
+
+              <% if (u.id !== user.id) { %>
+                <div class="admin-order-actions">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <form method="post" action="/dashboard/users/<%= u.id %>/toggle-active/" style="margin:0;">
+                      <button type="submit" class="admin-small-button">
+                        <%= u.isActive ? 'Nonaktifkan Akun' : 'Aktifkan Akun' %>
+                      </button>
+                    </form>
+                    <form method="post" action="/dashboard/users/<%= u.id %>/toggle-staff/" style="margin:0;">
+                      <button type="submit" class="admin-small-button" style="background:#f7f0d2;">
+                        <%= u.isStaff ? 'Jadikan Pelanggan' : 'Jadikan Admin' %>
+                      </button>
+                    </form>
+                  </div>
+                  <form method="post" action="/dashboard/users/<%= u.id %>/delete/" onsubmit="return confirm('Yakin ingin menghapus pengguna <%= u.username %>?');">
+                    <button type="submit" class="admin-delete-button">Hapus</button>
+                  </form>
+                </div>
+              <% } else { %>
+                <div class="admin-order-meta"><span>Akun ini sedang aktif Anda gunakan.</span></div>
+              <% } %>
+            </article>
+          <% }) %>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="admin-sidebar-scrim" id="adminSidebarScrim"></div>
+<script>
+(() => {
+  const s = document.getElementById('adminSidebar'), t = document.getElementById('adminMenuToggle'), sc = document.getElementById('adminSidebarScrim');
+  t?.addEventListener('click', () => { const o = s.classList.toggle('is-open'); sc?.classList.toggle('is-visible', o); });
+  sc?.addEventListener('click', () => { s?.classList.remove('is-open'); sc?.classList.remove('is-visible'); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= pageTitle %> — Socialyze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+  <style>
+    .admin-form-grid { display: grid; gap: 16px; }
+    .admin-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .admin-form-grid label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: #430709; }
+    .admin-form-grid input:not([type="checkbox"]), .admin-form-grid textarea, .admin-form-grid select {
+      width: 100%; padding: 11px 13px; border: 1px solid rgba(67,7,9,0.22); border-radius: 6px; background: #fff; color: #291b14; font: 14px 'Space Grotesk', sans-serif;
+    }
+    .admin-check-row { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+  <%- include('partials/admin_sidebar', { activeNav: 'portfolio' }) %>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <button class="admin-mobile-toggle" id="adminMenuToggle" type="button">☰</button>
+      <div class="admin-breadcrumb">SOCIALYZE <span>/</span> ADMIN <span>/</span> <%= pageTitle.toUpperCase() %></div>
+      <a class="admin-view-site" href="/dashboard/portfolio/">← Kembali</a>
+    </header>
+
+    <div class="admin-content-wrap">
+      <% if (messages && messages.length) { %>
+        <div class="admin-alerts">
+          <% messages.forEach(function(msg) { %>
+            <div class="admin-alert <%= msg.type === 'error' ? 'error' : '' %>"><%= msg.text %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <section class="admin-panel" style="max-width:780px;">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">KELOLA PORTOFOLIO</p>
+            <h2><%= pageTitle %></h2>
+          </div>
+        </div>
+
+        <form method="post" action="<%= actionUrl %>" enctype="multipart/form-data" class="admin-form-grid">
+          <label>Judul Karya *
+            <input name="title" value="<%= item.title %>" required placeholder="Contoh: Bold Identity">
+          </label>
+
+          <div class="admin-form-row">
+            <label>Kategori Filter *
+              <select name="category">
+                <option value="branding" <%= item.category === 'branding' ? 'selected' : '' %>>Branding</option>
+                <option value="social" <%= item.category === 'social' ? 'selected' : '' %>>Social Media</option>
+                <option value="content" <%= item.category === 'content' ? 'selected' : '' %>>Content</option>
+              </select>
+            </label>
+            <label>Tahun
+              <input name="year" value="<%= item.year || '2026' %>" placeholder="2026">
+            </label>
+          </div>
+
+          <div class="admin-form-row">
+            <label>Label Tampilan Kategori
+              <input name="categoryLabel" value="<%= item.categoryLabel %>" placeholder="Contoh: BRANDING">
+            </label>
+            <label>Urutan Tampilan
+              <input name="displayOrder" type="number" min="0" value="<%= item.displayOrder %>">
+            </label>
+          </div>
+
+          <label>Deskripsi Proyek *
+            <textarea name="description" rows="4" required><%= item.description %></textarea>
+          </label>
+
+          <label>Upload Gambar Karya (opsional, maks 5 MB)
+            <input type="file" name="uploadedImage" accept="image/*">
+          </label>
+
+          <label>Atau URL/Path Gambar
+            <input name="imageUrl" value="<%= item.image %>" placeholder="/static/website/images/porto-1.jpg">
+          </label>
+
+          <% if (item.image) { %>
+            <div>
+              <small style="display:block;margin-bottom:6px;color:#806b62;">Gambar saat ini:</small>
+              <img src="<%= item.image %>" alt="" style="max-width:220px;border-radius:8px;border:1px solid rgba(67,7,9,0.16);">
+            </div>
+          <% } %>
+
+          <label class="admin-check-row" style="display:flex;">
+            <input type="checkbox" name="isActive" <%= item.isActive ? 'checked' : '' %>>
+            Tampilkan karya ini di website
+          </label>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+            <a href="/dashboard/portfolio/" class="admin-delete-button" style="text-decoration:none;color:#430709;border-color:rgba(67,7,9,0.2);">Batal</a>
+            <button type="submit" class="admin-primary-button"><%= buttonText %></button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

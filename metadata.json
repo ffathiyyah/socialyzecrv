@@ -1,0 +1,6 @@
+{
+  "name": "SOCIALYZE — Creative Agency",
+  "description": "Digital creative agency website untuk branding, social media management, pemesanan layanan, dan dashboard admin Socialyze.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

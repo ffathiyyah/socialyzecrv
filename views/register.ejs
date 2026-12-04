@@ -1,0 +1,52 @@
+<%- include('partials/auth_header', { pageTitle }) %>
+
+<p class="eyebrow">JOIN SOCIALYZE</p>
+<h1>Daftar Pengguna Baru</h1>
+
+<% if (reason === 'checkout' || (nextUrl && nextUrl.includes('checkout=1'))) { %>
+  <div class="auth-msg" style="background:#edf2d7;color:#3f531e;border:1px solid #d5de85;margin-bottom:16px;">
+    Setelah mendaftar, Anda akan langsung diarahkan kembali ke formulir <strong>Checkout</strong> dengan paket di keranjang tetap tersimpan.
+  </div>
+<% } else { %>
+  <p>Buat akun baru untuk memesan paket layanan dan memantau progres proyek.</p>
+<% } %>
+
+<% if (formError) { %>
+  <p class="auth-error"><%= formError %></p>
+<% } %>
+
+<form method="post" action="/register/">
+  <input type="hidden" name="next" value="<%= nextUrl || '' %>">
+  <input type="hidden" name="reason" value="<%= reason || '' %>">
+
+  <label for="fullName">Nama Lengkap</label>
+  <input id="fullName" name="fullName" value="<%= values.fullName || '' %>" placeholder="Nama lengkap Anda" required>
+
+  <label for="username">Nama Pengguna (Username)</label>
+  <input id="username" name="username" value="<%= values.username || '' %>" placeholder="Contoh: nadia.creative" required>
+  <% if (errors.username) { %><div class="field-errors"><%= errors.username %></div><% } %>
+
+  <label for="email">Email Aktif</label>
+  <input id="email" name="email" type="email" value="<%= values.email || '' %>" placeholder="nama@email.com" required>
+  <% if (errors.email) { %><div class="field-errors"><%= errors.email %></div><% } %>
+
+  <label for="phone">Nomor WhatsApp</label>
+  <input id="phone" name="phone" type="tel" value="<%= values.phone || '' %>" placeholder="08xxxxxxxxxx">
+
+  <label for="password1">Kata Sandi</label>
+  <input id="password1" name="password1" type="password" placeholder="Minimal 6 karakter" required>
+  <% if (errors.password1) { %><div class="field-errors"><%= errors.password1 %></div><% } %>
+
+  <label for="password2">Konfirmasi Kata Sandi</label>
+  <input id="password2" name="password2" type="password" placeholder="Ulangi kata sandi" required>
+  <% if (errors.password2) { %><div class="field-errors"><%= errors.password2 %></div><% } %>
+
+  <div class="auth-actions">
+    <button type="submit">Daftar &amp; Lanjutkan</button>
+    <a href="/login/<%= nextUrl ? ('?next=' + encodeURIComponent(nextUrl) + (reason ? '&reason=' + encodeURIComponent(reason) : '')) : '' %>">
+      Sudah punya akun? Login
+    </a>
+  </div>
+</form>
+
+<%- include('partials/auth_footer') %>

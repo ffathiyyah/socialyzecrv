@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Socialyze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+  <style>
+    .admin-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .admin-quick-card {
+      background: #fffdf7;
+      border: 1px solid rgba(67, 7, 9, 0.12);
+      border-radius: 10px;
+      padding: 15px 16px;
+      text-decoration: none;
+      color: #430709;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .admin-quick-card:hover {
+      transform: translateY(-2px);
+      border-color: #6b0b0d;
+    }
+    .admin-quick-card small {
+      display: block;
+      font: 9px 'DM Mono', monospace;
+      color: #8a7865;
+      letter-spacing: 0.8px;
+      margin-bottom: 4px;
+    }
+    .admin-quick-card strong {
+      font-size: 14px;
+    }
+    .pay-badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font: 700 9px 'DM Mono', monospace;
+      letter-spacing: 0.6px;
+    }
+    .pay-SUCCESS { background: #e8efd8; color: #31502b; }
+    .pay-PENDING { background: #fff0c2; color: #7a5200; }
+    .pay-FAILED, .pay-CANCELLED { background: #f8dddd; color: #8a1717; }
+    .admin-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+  <%- include('partials/admin_sidebar', { activeNav: 'dashboard', totalOrders, totalConsultations, totalDeliverables }) %>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <button class="admin-mobile-toggle" id="adminMenuToggle" type="button" aria-label="Buka menu" aria-expanded="false">☰</button>
+      <div class="admin-breadcrumb">SOCIALYZE <span>/</span> ADMIN <span>/</span> DASHBOARD</div>
+      <a class="admin-view-site" href="/" target="_blank" rel="noopener">Lihat website ↗</a>
+    </header>
+
+    <div class="admin-content-wrap">
+      <% if (messages && messages.length) { %>
+        <div class="admin-alerts">
+          <% messages.forEach(function(msg) { %>
+            <div class="admin-alert <%= msg.type === 'error' ? 'error' : '' %>"><%= msg.text %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <section class="admin-welcome">
+        <div>
+          <p class="admin-eyebrow">SOCIALYZE / OPERATIONS CENTER</p>
+          <h1>Dashboard <em>overview.</em></h1>
+          <p class="admin-subtitle">Kelola pesanan, pembayaran, konsultasi, layanan, paket, portofolio, artikel, dan pengguna.</p>
+        </div>
+        <div class="admin-date">
+          <span>ADMIN SESSION</span>
+          <strong><%= user.username %></strong>
+        </div>
+      </section>
+
+      <section class="admin-stat-grid" id="statistics" aria-label="Ringkasan statistik">
+        <article class="admin-stat-card stat-dark">
+          <div class="admin-stat-top"><span>TOTAL PESANAN</span><span class="stat-symbol">↗</span></div>
+          <strong><%= totalOrders %></strong>
+          <small>Seluruh pesanan masuk</small>
+        </article>
+        <article class="admin-stat-card">
+          <div class="admin-stat-top"><span>PENDAPATAN LUNAS</span><span class="stat-symbol">Rp</span></div>
+          <strong class="stat-currency">Rp<%= paidRevenueDisplay %></strong>
+          <small>Total estimasi: Rp<%= revenueDisplay %></small>
+        </article>
+        <article class="admin-stat-card stat-lime">
+          <div class="admin-stat-top"><span>PESANAN MENUNGGU</span><span class="stat-symbol">◷</span></div>
+          <strong><%= pendingOrders %></strong>
+          <small>Perlu konfirmasi admin</small>
+        </article>
+        <article class="admin-stat-card">
+          <div class="admin-stat-top"><span>TOTAL KONSULTASI</span><span class="stat-symbol">✳</span></div>
+          <strong><%= totalConsultations %></strong>
+          <small><%= pendingConsultations %> menunggu ditinjau</small>
+        </article>
+      </section>
+
+      <!-- Quick Content & Users Management Links -->
+      <section class="admin-quick-grid" aria-label="Pintasan kelola">
+        <a href="/dashboard/services/" class="admin-quick-card">
+          <div>
+            <small>LAYANAN (<%= activeServices %>/<%= totalServices %> AKTIF)</small>
+            <strong>Kelola Layanan</strong>
+          </div>
+          <span>→</span>
+        </a>
+        <a href="/dashboard/packages/" class="admin-quick-card">
+          <div>
+            <small>PAKET HARGA (<%= totalPackages %> PAKET)</small>
+            <strong>Kelola Paket</strong>
+          </div>
+          <span>→</span>
+        </a>
+        <a href="/dashboard/portfolio/" class="admin-quick-card">
+          <div>
+            <small>KARYA (<%= totalPortfolios %> ITEM)</small>
+            <strong>Kelola Portofolio</strong>
+          </div>
+          <span>→</span>
+        </a>
+        <a href="/dashboard/articles/" class="admin-quick-card">
+          <div>
+            <small>ARTIKEL (<%= publishedArticles %>/<%= totalArticles %> TAYANG)</small>
+            <strong>Kelola Artikel</strong>
+          </div>
+          <span>→</span>
+        </a>
+        <a href="/dashboard/results/" class="admin-quick-card">
+          <div>
+            <small>DELIVERABLES (<%= totalDeliverables %> FILE PAKET)</small>
+            <strong>Kelola Hasil Layanan</strong>
+          </div>
+          <span>→</span>
+        </a>
+        <a href="/dashboard/faqs/" class="admin-quick-card">
+          <div>
+            <small>FAQ (<%= activeFaqs %>/<%= totalFaqs %> AKTIF)</small>
+            <strong>Kelola FAQ</strong>
+          </div>
+          <span>→</span>
+        </a>
+        <a href="/dashboard/about/" class="admin-quick-card">
+          <div>
+            <small>PROFIL STUDIO</small>
+            <strong>Tentang Kami</strong>
+          </div>
+          <span>→</span>
+        </a>
+        <a href="/dashboard/users/" class="admin-quick-card">
+          <div>
+            <small>AKUN TERDAFTAR (<%= totalUsers %>)</small>
+            <strong>Kelola Pengguna</strong>
+          </div>
+          <span>→</span>
+        </a>
+      </section>
+
+      <!-- DATA PESANAN -->
+      <section class="admin-panel" id="orders">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">CUSTOMER MANAGEMENT</p>
+            <h2>Data pesanan</h2>
+            <p>Kelola pesanan, status pengerjaan, dan status pembayaran dari website.</p>
+          </div>
+          <button id="exportOrders" class="admin-primary-button" type="button">Ekspor CSV <span>↗</span></button>
+        </div>
+
+        <div class="admin-table-tools">
+          <label class="admin-search">
+            <span>⌕</span>
+            <input id="orderSearch" type="search" placeholder="Cari nama, email, HP, atau ID pesanan...">
+          </label>
+          <div class="admin-filter-row">
+            <select id="orderPaymentFilter" class="admin-status-select" aria-label="Filter pembayaran">
+              <option value="">Semua Pembayaran</option>
+              <% PAYMENT_STATUSES.forEach(function(ps) { %>
+                <option value="<%= ps %>"><%= ps %></option>
+              <% }) %>
+            </select>
+            <select id="orderStatusFilter" class="admin-status-select" aria-label="Filter status">
+              <option value="">Semua Status</option>
+              <% ORDER_STATUSES.forEach(function(st) { %>
+                <option value="<%= st %>"><%= st %></option>
+              <% }) %>
+            </select>
+            <span class="admin-result-count" id="orderResultCount"><%= totalOrders %> PESANAN</span>
+          </div>
+        </div>
+
+        <div class="admin-order-list" id="ordersList">
+          <% if (orders.length) { %>
+            <% orders.forEach(function(order) { %>
+              <article class="admin-order-card searchable-order"
+                       data-reference="<%= order.reference %>"
+                       data-date="<%= formatDateId(order.createdAt, true) %>"
+                       data-name="<%= order.name %>"
+                       data-email="<%= order.email %>"
+                       data-phone="<%= order.phone %>"
+                       data-total="<%= order.total %>"
+                       data-payment="<%= order.paymentMethod %>"
+                       data-payment-status="<%= order.paymentStatus %>"
+                       data-status="<%= order.status %>"
+                       data-notes="<%= order.notes || '' %>"
+                       data-search="<%= (order.reference + ' ' + order.name + ' ' + order.email + ' ' + order.phone).toLowerCase() %>">
+                <div class="admin-order-main">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <span class="admin-order-ref"><%= order.reference %></span>
+                      <span class="pay-badge pay-<%= order.paymentStatus %>">BAYAR: <%= order.paymentStatus %></span>
+                    </div>
+                    <h3><%= order.name %></h3>
+                    <p><%= order.email %> <span>·</span> <%= order.phone %></p>
+                  </div>
+                  <div class="admin-order-amount">Rp<%= formatRupiah(order.total) %></div>
+                </div>
+
+                <div class="admin-order-meta">
+                  <span><%= formatDateId(order.createdAt, true) %></span>
+                  <span><%= order.paymentLabel || order.paymentMethod %></span>
+                  <span>
+                    <%= order.items.length ? order.items.map(i => i.name).join(', ') : 'Tidak ada rincian paket' %>
+                  </span>
+                </div>
+
+                <% if (order.notes) { %>
+                  <p class="admin-order-note"><b>Catatan:</b> <%= order.notes %></p>
+                <% } %>
+
+                <div class="admin-order-actions">
+                  <form method="post" action="/dashboard/orders/<%= order.id %>/status/" class="admin-status-form">
+                    <label for="status-<%= order.id %>">Status pesanan</label>
+                    <select id="status-<%= order.id %>" name="status" class="admin-status-select">
+                      <% ORDER_STATUSES.forEach(function(st) { %>
+                        <option value="<%= st %>" <%= order.status === st ? 'selected' : '' %>><%= st %></option>
+                      <% }) %>
+                    </select>
+
+                    <label for="pay-<%= order.id %>">Pembayaran</label>
+                    <select id="pay-<%= order.id %>" name="paymentStatus" class="admin-status-select">
+                      <% PAYMENT_STATUSES.forEach(function(ps) { %>
+                        <option value="<%= ps %>" <%= order.paymentStatus === ps ? 'selected' : '' %>><%= ps %></option>
+                      <% }) %>
+                    </select>
+
+                    <button type="submit" class="admin-small-button">Simpan</button>
+                  </form>
+
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <a href="/dashboard/results/?orderId=<%= order.id %>" class="admin-small-button" style="text-decoration:none;background:#f7f0d2;color:#430709;border:1px solid rgba(67,7,9,0.2);">
+                      Kelola Hasil Layanan ↗
+                    </a>
+                    <form method="post" action="/dashboard/orders/<%= order.id %>/delete/" onsubmit="return confirm('Yakin ingin menghapus pesanan <%= order.reference %>?')">
+                      <button type="submit" class="admin-delete-button">Hapus</button>
+                    </form>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          <% } else { %>
+            <div class="admin-empty">
+              <span>✳</span>
+              <h3>Belum ada pesanan</h3>
+              <p>Pesanan dari formulir website akan muncul di bagian ini.</p>
+              <a href="/#packages">Lihat halaman paket ↗</a>
+            </div>
+          <% } %>
+          <div class="admin-empty" id="orderNoResults" hidden>
+            <h3>Pesanan tidak ditemukan</h3>
+            <p>Coba ubah kata kunci pencarian atau filter status.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- KELOLA KONSULTASI -->
+      <section class="admin-panel" id="consultations">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">CUSTOMER RELATIONSHIP</p>
+            <h2>Permintaan konsultasi</h2>
+            <p>Kelola status tindak lanjut dan brief calon klien yang masuk.</p>
+          </div>
+          <span class="admin-section-total"><%= totalConsultations %> INQUIRIES</span>
+        </div>
+
+        <div class="admin-consultation-list">
+          <% if (consultations.length) { %>
+            <% consultations.forEach(function(item) { %>
+              <article class="admin-consult-card">
+                <div class="admin-consult-head">
+                  <div>
+                    <span class="admin-order-ref"><%= item.reference %> · <%= formatDateId(item.createdAt) %></span>
+                    <h3><%= item.name %></h3>
+                    <a href="mailto:<%= item.email %>"><%= item.email %></a>
+                  </div>
+                  <span class="admin-consult-status"><%= item.status %></span>
+                </div>
+                <div class="admin-consult-meta">
+                  <span><b>Layanan</b> <%= item.service %></span>
+                  <span><b>Anggaran</b> <%= item.budget %></span>
+                </div>
+                <p><%= item.brief %></p>
+
+                <div class="admin-order-actions" style="margin-top:14px;">
+                  <form method="post" action="/dashboard/consultations/<%= item.id %>/status/" class="admin-status-form">
+                    <label for="cstatus-<%= item.id %>">Status konsultasi</label>
+                    <select id="cstatus-<%= item.id %>" name="status" class="admin-status-select">
+                      <% CONSULTATION_STATUSES.forEach(function(st) { %>
+                        <option value="<%= st %>" <%= item.status === st ? 'selected' : '' %>><%= st %></option>
+                      <% }) %>
+                    </select>
+                    <button type="submit" class="admin-small-button">Simpan status</button>
+                  </form>
+                  <form method="post" action="/dashboard/consultations/<%= item.id %>/delete/" onsubmit="return confirm('Yakin ingin menghapus konsultasi <%= item.reference %>?')">
+                    <button type="submit" class="admin-delete-button">Hapus</button>
+                  </form>
+                </div>
+              </article>
+            <% }) %>
+          <% } else { %>
+            <div class="admin-empty">
+              <span>✳</span>
+              <h3>Belum ada konsultasi</h3>
+              <p>Permintaan konsultasi dari website akan tampil di sini.</p>
+            </div>
+          <% } %>
+        </div>
+      </section>
+
+      <footer class="admin-footer">
+        <span>© <%= new Date().getFullYear() %> SOCIALYZE CREATIVE AGENCY</span>
+        <span>BUILT FOR BETTER BRAND EXPERIENCES ✳</span>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<div class="admin-sidebar-scrim" id="adminSidebarScrim"></div>
+
+<script>
+(() => {
+  const search = document.getElementById('orderSearch');
+  const payFilter = document.getElementById('orderPaymentFilter');
+  const statusFilter = document.getElementById('orderStatusFilter');
+  const cards = [...document.querySelectorAll('.searchable-order')];
+  const noResults = document.getElementById('orderNoResults');
+  const resultCount = document.getElementById('orderResultCount');
+
+  function applyFilters() {
+    const query = (search?.value || '').trim().toLowerCase();
+    const payVal = payFilter?.value || '';
+    const statusVal = statusFilter?.value || '';
+    let visible = 0;
+
+    cards.forEach(card => {
+      const matchText = !query || card.dataset.search.includes(query);
+      const matchPay = !payVal || card.dataset.paymentStatus === payVal;
+      const matchStatus = !statusVal || card.dataset.status === statusVal;
+      const show = matchText && matchPay && matchStatus;
+      card.hidden = !show;
+      if (show) visible++;
+    });
+
+    if (noResults) noResults.hidden = visible !== 0 || cards.length === 0;
+    if (resultCount) resultCount.textContent = `${visible} PESANAN`;
+  }
+
+  search?.addEventListener('input', applyFilters);
+  payFilter?.addEventListener('change', applyFilters);
+  statusFilter?.addEventListener('change', applyFilters);
+
+  const exportButton = document.getElementById('exportOrders');
+  if (exportButton) {
+    exportButton.addEventListener('click', () => {
+      const rows = [['ID', 'Tanggal', 'Nama', 'Email', 'WhatsApp', 'Total', 'Metode Bayar', 'Status Bayar', 'Status Pesanan', 'Catatan']];
+      cards.forEach(card => {
+        if (card.hidden) return;
+        rows.push([
+          card.dataset.reference || '',
+          card.dataset.date || '',
+          card.dataset.name || '',
+          card.dataset.email || '',
+          card.dataset.phone || '',
+          card.dataset.total || '',
+          card.dataset.payment || '',
+          card.dataset.paymentStatus || '',
+          card.dataset.status || '',
+          card.dataset.notes || ''
+        ]);
+      });
+      if (rows.length === 1) return;
+      const quote = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+      const csv = '\uFEFF' + rows.map(row => row.map(quote).join(',')).join('\r\n');
+      const blobUrl = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = 'socialyze-orders.csv';
+      link.click();
+      URL.revokeObjectURL(blobUrl);
+    });
+  }
+
+  const sidebar = document.getElementById('adminSidebar');
+  const toggle = document.getElementById('adminMenuToggle');
+  const scrim = document.getElementById('adminSidebarScrim');
+  const closeMenu = () => {
+    sidebar?.classList.remove('is-open');
+    scrim?.classList.remove('is-visible');
+    toggle?.setAttribute('aria-expanded', 'false');
+  };
+  toggle?.addEventListener('click', () => {
+    const open = sidebar.classList.toggle('is-open');
+    scrim?.classList.toggle('is-visible', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+  scrim?.addEventListener('click', closeMenu);
+  sidebar?.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+})();
+</script>
+</body>
+</html>

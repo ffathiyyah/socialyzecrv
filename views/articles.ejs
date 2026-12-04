@@ -1,0 +1,43 @@
+<%- include('partials/auth_header', { pageTitle }) %>
+
+<section class="articles-hero" style="margin-bottom:24px;">
+  <div class="hero-container">
+    <span class="hero-category">SOCIALYZE / INSIGHTS &amp; STORIES</span>
+    <h1 style="margin-top:8px;">Ideas worth sharing.</h1>
+    <p>Temukan informasi, inspirasi, dan insight seputar branding, kreativitas, serta perkembangan dunia digital.</p>
+  </div>
+</section>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+  <a href="/artikel/" style="padding:7px 12px;border-radius:999px;font-size:12px;text-decoration:none;border:1px solid #430709;background:<%= !selectedCategorySlug ? '#430709' : 'transparent' %>;color:<%= !selectedCategorySlug ? '#fff8ca' : '#430709' %>;">Semua</a>
+  <% categories.forEach(function(cat) { %>
+    <a href="/artikel/?category=<%= encodeURIComponent(cat.slug) %>" style="padding:7px 12px;border-radius:999px;font-size:12px;text-decoration:none;border:1px solid #430709;background:<%= selectedCategorySlug === cat.slug ? '#430709' : 'transparent' %>;color:<%= selectedCategorySlug === cat.slug ? '#fff8ca' : '#430709' %>;"><%= cat.name %></a>
+  <% }) %>
+</div>
+
+<% if (articles.length) { %>
+  <div style="display:grid;gap:18px;">
+    <% articles.forEach(function(article) { %>
+      <% const href = article.sourceUrl ? article.sourceUrl : ('/artikel/' + article.slug + '/'); %>
+      <% const imgSrc = article.uploadedImage || article.image || '/static/website/images/porto-1.jpg'; %>
+      <a href="<%= href %>" <% if (article.sourceUrl) { %>target="_blank" rel="noopener noreferrer"<% } %> style="display:grid;grid-template-columns:130px 1fr;gap:16px;padding:14px;background:#fffdf7;border:1px solid rgba(67,7,9,0.14);border-radius:10px;text-decoration:none;color:inherit;align-items:center;">
+        <img src="<%= imgSrc %>" alt="<%= article.title %>" style="width:100%;height:92px;object-fit:cover;border-radius:8px;">
+        <div>
+          <% if (article.category) { %>
+            <span style="font:10px 'DM Mono',monospace;color:#6b0b0d;font-weight:700;"><%= article.category.name.toUpperCase() %></span>
+          <% } %>
+          <h3 style="margin:4px 0 6px;font-size:16px;color:#430709;"><%= article.title %></h3>
+          <p style="margin:0 0 6px;font-size:12px;color:#59483b;"><%= article.excerpt %></p>
+          <small style="font-size:11px;color:#806b62;"><%= formatDateId(article.publishedAt || article.createdAt) %> · By <%= article.author || 'Socialyze Team' %></small>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+<% } else { %>
+  <div style="text-align:center;padding:30px;">
+    <h3>Belum Ada Artikel</h3>
+    <p>Artikel terbaru dari Socialyze akan ditampilkan di sini.</p>
+  </div>
+<% } %>
+
+<%- include('partials/auth_footer') %>

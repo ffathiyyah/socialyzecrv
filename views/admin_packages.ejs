@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Paket — Socialyze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+  <%- include('partials/admin_sidebar', { activeNav: 'packages' }) %>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <button class="admin-mobile-toggle" id="adminMenuToggle" type="button">☰</button>
+      <div class="admin-breadcrumb">SOCIALYZE <span>/</span> ADMIN <span>/</span> KELOLA PAKET</div>
+      <a class="admin-view-site" href="/#packages" target="_blank" rel="noopener">Lihat di website ↗</a>
+    </header>
+
+    <div class="admin-content-wrap">
+      <% if (messages && messages.length) { %>
+        <div class="admin-alerts">
+          <% messages.forEach(function(msg) { %>
+            <div class="admin-alert <%= msg.type === 'error' ? 'error' : '' %>"><%= msg.text %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <section class="admin-panel">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">PRICING &amp; PACKAGES</p>
+            <h2>Kelola Paket Layanan (<%= totalPackages %>)</h2>
+            <p>Ubah harga, fitur, atau tambah paket baru yang dapat dipilih pelanggan saat checkout.</p>
+          </div>
+          <a href="/dashboard/packages/add/" class="admin-primary-button" style="text-decoration:none;">+ Tambah Paket</a>
+        </div>
+
+        <div class="admin-order-list">
+          <% if (packages.length) { %>
+            <% packages.forEach(function(pkg) { %>
+              <article class="admin-order-card">
+                <div class="admin-order-main">
+                  <div>
+                    <span class="admin-order-ref">
+                      <%= pkg.badgeLabel %> · URUTAN #<%= pkg.displayOrder %>
+                      <% if (pkg.isPopular) { %> · ★ MOST POPULAR<% } %>
+                    </span>
+                    <h3><%= pkg.symbol || '✳' %> <%= pkg.name %></h3>
+                    <p><%= pkg.description %></p>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="admin-order-amount">Rp<%= formatRupiah(pkg.price) %> <small style="font-weight:400;"><%= pkg.period %></small></div>
+                    <span class="admin-consult-status" style="display:inline-block;margin-top:6px;background:<%= pkg.isActive ? '#e8efd8' : '#f8dddd' %>;color:<%= pkg.isActive ? '#31502b' : '#8a1717' %>;">
+                      <%= pkg.isActive ? 'Aktif' : 'Nonaktif' %>
+                    </span>
+                  </div>
+                </div>
+                <div class="admin-order-meta">
+                  <span><b>Fitur utama:</b> <%= pkg.mainFeatures.join(' · ') %></span>
+                </div>
+                <div class="admin-order-actions">
+                  <a href="/dashboard/packages/<%= pkg.id %>/edit/" class="admin-small-button" style="text-decoration:none;">Edit Paket</a>
+                  <form method="post" action="/dashboard/packages/<%= pkg.id %>/delete/" onsubmit="return confirm('Yakin ingin menghapus paket ini?');">
+                    <button type="submit" class="admin-delete-button">Hapus</button>
+                  </form>
+                </div>
+              </article>
+            <% }) %>
+          <% } else { %>
+            <div class="admin-empty">
+              <span>◈</span>
+              <h3>Belum ada paket layanan</h3>
+              <p>Tambahkan paket layanan pertama agar pelanggan bisa melakukan checkout.</p>
+            </div>
+          <% } %>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="admin-sidebar-scrim" id="adminSidebarScrim"></div>
+<script>
+(() => {
+  const s = document.getElementById('adminSidebar'), t = document.getElementById('adminMenuToggle'), sc = document.getElementById('adminSidebarScrim');
+  t?.addEventListener('click', () => { const o = s.classList.toggle('is-open'); sc?.classList.toggle('is-visible', o); });
+  sc?.addEventListener('click', () => { s?.classList.remove('is-open'); sc?.classList.remove('is-visible'); });
+})();
+</script>
+</body>
+</html>

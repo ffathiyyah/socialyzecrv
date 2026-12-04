@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Artikel — Socialyze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+  <style>
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .cat-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; background: #f7f0d2; border: 1px solid rgba(67,7,9,0.16); font-size: 12px; color: #430709; }
+    .cat-pill button { border: 0; background: transparent; color: #8b2525; font-weight: 700; cursor: pointer; padding: 0; }
+    .inline-input-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .inline-input-row input { flex: 1; min-width: 220px; padding: 10px 12px; border: 1px solid rgba(67,7,9,0.22); border-radius: 6px; font: 13px 'Space Grotesk', sans-serif; }
+  </style>
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+  <%- include('partials/admin_sidebar', { activeNav: 'articles' }) %>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <button class="admin-mobile-toggle" id="adminMenuToggle" type="button">☰</button>
+      <div class="admin-breadcrumb">SOCIALYZE <span>/</span> ADMIN <span>/</span> KELOLA ARTIKEL</div>
+      <a class="admin-view-site" href="/artikel/" target="_blank" rel="noopener">Lihat halaman artikel ↗</a>
+    </header>
+
+    <div class="admin-content-wrap">
+      <% if (messages && messages.length) { %>
+        <div class="admin-alerts">
+          <% messages.forEach(function(msg) { %>
+            <div class="admin-alert <%= msg.type === 'error' ? 'error' : '' %>"><%= msg.text %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <!-- Buat Artikel Sendiri -->
+      <section class="admin-panel">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">EDITORIAL / SOCIALYZE</p>
+            <h2>Buat Artikel Sendiri</h2>
+            <p>Tulis, sunting, pratinjau, dan publikasikan artikel langsung melalui dashboard.</p>
+          </div>
+          <a href="/dashboard/articles/add/" class="admin-primary-button" style="text-decoration:none;">+ Tulis Artikel Baru</a>
+        </div>
+      </section>
+
+      <!-- Kelola Kategori Artikel -->
+      <section class="admin-panel">
+        <div class="admin-panel-heading" style="margin-bottom:10px;">
+          <div>
+            <p class="admin-eyebrow">TAXONOMY</p>
+            <h2>Kelola Kategori Artikel (<%= categories.length %>)</h2>
+          </div>
+        </div>
+        <form method="post" action="/dashboard/categories/add/" class="inline-input-row">
+          <input name="name" placeholder="Nama kategori baru (mis. Campaign Tips)" required>
+          <button type="submit" class="admin-small-button">+ Tambah Kategori</button>
+        </form>
+        <div class="cat-pills">
+          <% categories.forEach(function(cat) { %>
+            <span class="cat-pill">
+              <strong><%= cat.name %></strong>
+              <form method="post" action="/dashboard/categories/<%= cat.id %>/delete/" style="margin:0;display:inline;" onsubmit="return confirm('Hapus kategori <%= cat.name %>?');">
+                <button type="submit" title="Hapus kategori">×</button>
+              </form>
+            </span>
+          <% }) %>
+        </div>
+      </section>
+
+      <!-- Impor Artikel Eksternal -->
+      <section class="admin-panel">
+        <div class="admin-panel-heading" style="margin-bottom:10px;">
+          <div>
+            <p class="admin-eyebrow">EXTERNAL IMPORT</p>
+            <h2>Tambah Artikel Eksternal</h2>
+            <p>Tempelkan link artikel eksternal untuk mengambil judul, gambar, dan ringkasan secara otomatis.</p>
+          </div>
+        </div>
+        <form method="post" action="/dashboard/articles/" class="inline-input-row">
+          <input type="url" name="source_url" placeholder="https://contoh.com/artikel" required>
+          <button type="submit" class="admin-primary-button">+ Ambil &amp; Simpan Artikel</button>
+        </form>
+      </section>
+
+      <!-- Daftar Artikel -->
+      <section class="admin-panel">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">ALL ARTICLES</p>
+            <h2>Daftar Artikel (<%= totalArticles %>)</h2>
+          </div>
+        </div>
+
+        <div class="admin-order-list">
+          <% if (articles.length) { %>
+            <% articles.forEach(function(article) { %>
+              <article class="admin-order-card">
+                <div class="admin-order-main">
+                  <div>
+                    <span class="admin-order-ref">
+                      <%= article.sourceUrl ? 'EKSTERNAL' : 'ARTIKEL SOCIALYZE' %>
+                      <% if (article.category) { %> · <%= article.category.name.toUpperCase() %><% } %>
+                      · <%= formatDateId(article.publishedAt || article.createdAt) %>
+                    </span>
+                    <h3><%= article.title %></h3>
+                    <p><%= article.excerpt %></p>
+                  </div>
+                  <span class="admin-consult-status" style="background:<%= article.status === 'published' ? '#e8efd8' : '#fff0c2' %>;color:<%= article.status === 'published' ? '#31502b' : '#7a5200' %>;">
+                    <%= article.status === 'published' ? 'Published' : 'Draft' %>
+                  </span>
+                </div>
+
+                <div class="admin-order-actions">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <% if (article.sourceUrl) { %>
+                      <a href="<%= article.sourceUrl %>" target="_blank" rel="noopener noreferrer" class="admin-small-button" style="text-decoration:none;">Buka Sumber ↗</a>
+                    <% } else { %>
+                      <a href="/dashboard/articles/<%= article.id %>/preview/" target="_blank" class="admin-small-button" style="text-decoration:none;">Preview</a>
+                      <a href="/dashboard/articles/<%= article.id %>/edit/" class="admin-small-button" style="text-decoration:none;">Edit</a>
+                      <% if (article.status === 'published') { %>
+                        <form method="post" action="/dashboard/articles/<%= article.id %>/unpublish/" style="margin:0;">
+                          <button type="submit" class="admin-small-button" style="background:#f7f0d2;">Jadikan Draft</button>
+                        </form>
+                      <% } else { %>
+                        <form method="post" action="/dashboard/articles/<%= article.id %>/publish/" style="margin:0;">
+                          <button type="submit" class="admin-small-button">Publish</button>
+                        </form>
+                      <% } %>
+                    <% } %>
+                  </div>
+                  <form method="post" action="/dashboard/articles/<%= article.id %>/delete/" onsubmit="return confirm('Yakin ingin menghapus artikel ini?');">
+                    <button type="submit" class="admin-delete-button">Hapus</button>
+                  </form>
+                </div>
+              </article>
+            <% }) %>
+          <% } else { %>
+            <div class="admin-empty">
+              <span>▤</span>
+              <h3>Belum ada artikel</h3>
+              <p>Silakan tulis artikel baru atau impor dari URL eksternal.</p>
+            </div>
+          <% } %>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="admin-sidebar-scrim" id="adminSidebarScrim"></div>
+<script>
+(() => {
+  const s = document.getElementById('adminSidebar'), t = document.getElementById('adminMenuToggle'), sc = document.getElementById('adminSidebarScrim');
+  t?.addEventListener('click', () => { const o = s.classList.toggle('is-open'); sc?.classList.toggle('is-visible', o); });
+  sc?.addEventListener('click', () => { s?.classList.remove('is-open'); sc?.classList.remove('is-visible'); });
+})();
+</script>
+</body>
+</html>

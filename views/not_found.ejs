@@ -1,0 +1,10 @@
+<%- include('partials/auth_header', { pageTitle }) %>
+
+<p class="eyebrow">404 / NOT FOUND</p>
+<h1>Halaman Tidak Ditemukan</h1>
+<p><%= message %></p>
+<div class="auth-actions">
+  <a href="<%= backUrl || '/' %>">← Kembali</a>
+</div>
+
+<%- include('partials/auth_footer') %>

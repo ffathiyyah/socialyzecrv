@@ -1,0 +1,401 @@
+{
+  "nextIds": {
+    "user": 3,
+    "service": 5,
+    "package": 4,
+    "portfolio": 4,
+    "faq": 7,
+    "deliverable": 1,
+    "category": 5,
+    "article": 4,
+    "order": 2,
+    "consultation": 2
+  },
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "email": "admin@socialyze.id",
+      "passwordHash": "$2b$10$dRWU65PByWu4rawzEMDKAO4zTd4nZ9szy1mXasFKwt5pu4oYq5XmS",
+      "firstName": "Admin",
+      "lastName": "Socialyze",
+      "phone": "081234567890",
+      "isStaff": true,
+      "isActive": true,
+      "createdAt": "2026-12-04T09:18:24.604Z"
+    },
+    {
+      "id": 2,
+      "username": "pelanggan",
+      "email": "pelanggan@socialyze.id",
+      "passwordHash": "$2b$10$1S1yPSKFRbzHK8P/GkkAH.8X6VF/.fbAX.2.BBtURr2XSClHArWl2",
+      "firstName": "Nadia",
+      "lastName": "Putri",
+      "phone": "081298765432",
+      "isStaff": false,
+      "isActive": true,
+      "createdAt": "2026-12-04T09:18:24.604Z"
+    }
+  ],
+  "services": [
+    {
+      "id": 1,
+      "name": "Branding & Visual Identity",
+      "categoryLabel": "01 / BRAND",
+      "icon": "✳",
+      "description": "Kami merancang logo, sistem warna, tipografi, dan panduan visual agar brand UMKM tampil konsisten dan mudah diingat.",
+      "isActive": true,
+      "displayOrder": 1,
+      "createdAt": "2026-12-04T09:18:24.604Z",
+      "updatedAt": "2026-12-04T09:18:24.604Z"
+    },
+    {
+      "id": 2,
+      "name": "Social Media Management",
+      "categoryLabel": "02 / SOCIAL",
+      "icon": "◎",
+      "description": "Perencanaan kalender konten, copywriting, desain feed, hingga optimasi jadwal tayang untuk menumbuhkan audiens secara organik.",
+      "isActive": true,
+      "displayOrder": 2,
+      "createdAt": "2026-12-04T09:18:24.604Z",
+      "updatedAt": "2026-12-04T09:18:24.604Z"
+    },
+    {
+      "id": 3,
+      "name": "Content Creation",
+      "categoryLabel": "03 / CONTENT",
+      "icon": "✦",
+      "description": "Produksi visual kreatif, carousel edukatif, dan video pendek Reels/TikTok yang relevan dengan karakter target market kamu.",
+      "isActive": true,
+      "displayOrder": 3,
+      "createdAt": "2026-12-04T09:18:24.604Z",
+      "updatedAt": "2026-12-04T09:18:24.604Z"
+    },
+    {
+      "id": 4,
+      "name": "Digital Campaign & Ads",
+      "categoryLabel": "04 / STRATEGY",
+      "icon": "✺",
+      "description": "Strategi peluncuran produk dan kampanye iklan terukur untuk mendorong awareness, interaksi, dan konversi penjualan.",
+      "isActive": true,
+      "displayOrder": 4,
+      "createdAt": "2026-12-04T09:18:24.604Z",
+      "updatedAt": "2026-12-04T09:18:24.604Z"
+    }
+  ],
+  "packages": [
+    {
+      "id": 1,
+      "name": "Paket Starter Branding",
+      "badgeLabel": "STARTER BRANDING",
+      "symbol": "✳",
+      "description": "Bangun identitas visual bisnis yang profesional, konsisten, dan mudah dikenali.",
+      "price": 700000,
+      "period": "/ project",
+      "mainFeatures": [
+        "1 desain logo utama",
+        "2 alternatif konsep logo",
+        "Palet warna dan rekomendasi tipografi",
+        "Mini brand guide"
+      ],
+      "detailHeading": "DETAIL PAKET & REVISI",
+      "detailFeatures": [
+        "Desain kartu nama atau business card",
+        "Panduan penggunaan logo sederhana",
+        "File final format PNG, JPG, dan PDF",
+        "3 kali revisi desain",
+        "Konsultasi konsep branding",
+        "Estimasi pengerjaan 5–7 hari kerja"
+      ],
+      "detailNote": "",
+      "isPopular": false,
+      "isActive": true,
+      "displayOrder": 1,
+      "createdAt": "2026-12-04T09:18:24.604Z",
+      "updatedAt": "2026-12-04T09:18:24.604Z"
+    },
+    {
+      "id": 2,
+      "name": "Paket Silver Sosial Media",
+      "badgeLabel": "SILVER SOCIAL MEDIA",
+      "symbol": "◎",
+      "description": "Kelola media sosial dengan konten kreatif dan perencanaan yang konsisten.",
+      "price": 1600000,
+      "period": "/ bulan",
+      "mainFeatures": [
+        "12 desain konten feed Instagram",
+        "4 video pendek Reels atau TikTok",
+        "Caption dan copywriting konten",
+        "Kalender konten bulanan"
+      ],
+      "detailHeading": "DETAIL PAKET & REVISI",
+      "detailFeatures": [
+        "Riset ide dan tema konten",
+        "Rekomendasi hashtag yang relevan",
+        "Desain mengikuti identitas visual brand",
+        "3 kali revisi desain/konten",
+        "Rekomendasi waktu publikasi",
+        "Laporan performa konten sederhana setiap bulan"
+      ],
+      "detailNote": "",
+      "isPopular": true,
+      "isActive": true,
+      "displayOrder": 2,
+      "createdAt": "2026-12-04T09:18:24.604Z",
+      "updatedAt": "2026-12-04T09:18:24.604Z"
+    },
+    {
+      "id": 3,
+      "name": "Paket Gold Digital Strategy",
+      "badgeLabel": "GOLD DIGITAL STRATEGY",
+      "symbol": "✺",
+      "description": "Strategi pemasaran digital terpadu untuk memperkuat brand dan menjangkau audiens.",
+      "price": 2500000,
+      "period": "/ bulan",
+      "mainFeatures": [
+        "20 desain konten media sosial",
+        "8 video pendek Reels atau TikTok",
+        "Strategi dan kalender konten bulanan",
+        "Perencanaan kampanye digital dan Ads"
+      ],
+      "detailHeading": "DETAIL PAKET & PENGELOLAAN",
+      "detailFeatures": [
+        "Analisis target audiens dan karakter brand",
+        "Copywriting dan caption konten",
+        "Pengaturan dan monitoring kampanye iklan",
+        "3 kali revisi desain/konten",
+        "Evaluasi performa konten dan kampanye",
+        "Laporan pemasaran bulanan dan rekomendasi optimasi"
+      ],
+      "detailNote": "Biaya anggaran iklan (ad spend) tidak termasuk harga paket.",
+      "isPopular": false,
+      "isActive": true,
+      "displayOrder": 3,
+      "createdAt": "2026-12-04T09:18:24.604Z",
+      "updatedAt": "2026-12-04T09:18:24.604Z"
+    }
+  ],
+  "portfolios": [
+    {
+      "id": 1,
+      "title": "Bold Identity",
+      "category": "branding",
+      "categoryLabel": "BRANDING",
+      "year": "2026",
+      "description": "Eksplorasi identitas visual dengan karakter tegas dan palet warna berani.",
+      "image": "/static/website/images/porto-1.jpg",
+      "placeholderLabel": "STUDIO<br>01",
+      "isActive": true,
+      "displayOrder": 1,
+      "createdAt": "2026-12-04T09:18:24.604Z"
+    },
+    {
+      "id": 2,
+      "title": "Social Presence",
+      "category": "social",
+      "categoryLabel": "SOCIAL MEDIA",
+      "year": "2026",
+      "description": "Konsep konten media sosial dengan sistem desain yang konsisten.",
+      "image": "/static/website/images/porto-2.jpg",
+      "placeholderLabel": "SOCIAL<br>02",
+      "isActive": true,
+      "displayOrder": 2,
+      "createdAt": "2026-12-04T09:18:24.604Z"
+    },
+    {
+      "id": 3,
+      "title": "Campaign Play",
+      "category": "content",
+      "categoryLabel": "CONTENT",
+      "year": "2026",
+      "description": "Konsep visual campaign yang playful dan mudah dikenali.",
+      "image": "/static/website/images/porto-3.jpg",
+      "placeholderLabel": "CAMPAIGN<br>03",
+      "isActive": true,
+      "displayOrder": 3,
+      "createdAt": "2026-12-04T09:18:24.604Z"
+    }
+  ],
+  "faqs": [
+    {
+      "id": 1,
+      "question": "Apa itu branding?",
+      "answer": "Branding adalah cara membuat usaha kamu punya identitas yang jelas, biar orang mudah ingat dan percaya.",
+      "isActive": true,
+      "displayOrder": 1,
+      "createdAt": "2026-12-04T09:25:17.772Z",
+      "updatedAt": "2026-12-04T09:25:17.772Z"
+    },
+    {
+      "id": 2,
+      "question": "Kenapa branding penting untuk UMKM?",
+      "answer": "Supaya usaha kamu terlihat lebih profesional, beda dari pesaing, dan lebih gampang menarik pelanggan.",
+      "isActive": true,
+      "displayOrder": 2,
+      "createdAt": "2026-12-04T09:25:17.772Z",
+      "updatedAt": "2026-12-04T09:25:17.772Z"
+    },
+    {
+      "id": 3,
+      "question": "Apa yang kalian bantu?",
+      "answer": "Kami bantu bikin strategi, desain visual (logo, warna, tampilan), dan konten yang sesuai dengan tujuan usaha kamu.",
+      "isActive": true,
+      "displayOrder": 3,
+      "createdAt": "2026-12-04T09:25:17.772Z",
+      "updatedAt": "2026-12-04T09:25:17.772Z"
+    },
+    {
+      "id": 4,
+      "question": "Apakah harus punya modal besar?",
+      "answer": "Tidak. Layanan kami bisa disesuaikan dengan kebutuhan dan kemampuan UMKM, mulai dari yang kecil sampai berkembang.",
+      "isActive": true,
+      "displayOrder": 4,
+      "createdAt": "2026-12-04T09:25:17.772Z",
+      "updatedAt": "2026-12-04T09:25:17.772Z"
+    },
+    {
+      "id": 5,
+      "question": "Bagaimana cara mulai kerja sama?",
+      "answer": "Kamu cukup cerita tentang usaha dan tujuanmu, lalu kami susun solusi kreatif yang pas untukmu.",
+      "isActive": true,
+      "displayOrder": 5,
+      "createdAt": "2026-12-04T09:25:17.772Z",
+      "updatedAt": "2026-12-04T09:25:17.772Z"
+    },
+    {
+      "id": 6,
+      "question": "Berapa lama prosesnya?",
+      "answer": "Biasanya butuh beberapa minggu, tergantung paket dan kebutuhan usaha kamu.",
+      "isActive": true,
+      "displayOrder": 6,
+      "createdAt": "2026-12-04T09:25:17.772Z",
+      "updatedAt": "2026-12-04T09:25:17.772Z"
+    }
+  ],
+  "aboutContent": {
+    "eyebrow": "A LITTLE ABOUT US",
+    "headingLine1": "Creative minds.",
+    "headingAccent": "Real connection.",
+    "description": "Socialyze adalah creative agency untuk UMKM yang ingin tampil lebih percaya diri. Kami percaya desain yang baik bukan hanya terlihat menarik, tetapi juga membantu brand berkomunikasi dengan orang yang tepat.",
+    "ctaText": "Let’s make something ↗",
+    "ctaUrl": "#contact",
+    "markText": "S✳C",
+    "heroEstText": "Est. 2026 · Makassar",
+    "updatedAt": "2026-12-04T09:25:17.772Z"
+  },
+  "deliverables": [],
+  "categories": [
+    {
+      "id": 1,
+      "name": "Branding",
+      "slug": "branding",
+      "description": "Artikel seputar identitas visual dan strategi brand."
+    },
+    {
+      "id": 2,
+      "name": "Social Media",
+      "slug": "social-media",
+      "description": "Tips dan strategi pertumbuhan media sosial."
+    },
+    {
+      "id": 3,
+      "name": "Digital Strategy",
+      "slug": "digital-strategy",
+      "description": "Perencanaan kampanye digital dan konversi."
+    },
+    {
+      "id": 4,
+      "name": "UMKM Tips",
+      "slug": "umkm-tips",
+      "description": "Panduan praktis membangun bisnis UMKM."
+    }
+  ],
+  "articles": [
+    {
+      "id": 1,
+      "title": "Cara Membangun Identitas Visual yang Konsisten untuk UMKM",
+      "slug": "cara-membangun-identitas-visual-umkm",
+      "excerpt": "Pelajari langkah praktis menyusun logo, warna, dan gaya komunikasi visual agar brand lebih mudah diingat pelanggan.",
+      "body": "<p>Identitas visual bukan sekadar logo yang bagus, melainkan bagaimana seluruh titik sentuh brand Anda terasa konsisten dan dapat dipercaya.</p><h3>1. Tentukan Kepribadian Brand</h3><p>Mulailah dengan memahami siapa target audiens Anda dan nilai utama yang ingin disampaikan bisnis.</p><h3>2. Gunakan Palet Warna Terbatas</h3><p>Pilih 1–2 warna utama dan 1 warna aksen yang konsisten dipakai di kemasan, feed Instagram, hingga website.</p>",
+      "image": "/static/website/images/porto-1.jpg",
+      "uploadedImage": "",
+      "sourceUrl": "",
+      "status": "published",
+      "author": "Socialyze Team",
+      "publishedAt": "2026-12-04T09:18:24.604Z",
+      "createdAt": "2026-12-04T09:18:24.604Z",
+      "updatedAt": "2026-12-04T09:18:24.604Z",
+      "categoryId": 1
+    },
+    {
+      "id": 2,
+      "title": "Formula Kalender Konten Bulanan agar Feed Tetap Rapi & Relevan",
+      "slug": "formula-kalender-konten-bulanan",
+      "excerpt": "Susun pilar konten edukasi, storytelling, dan promosi secara seimbang agar audiens tidak bosan.",
+      "body": "<p>Banyak bisnis kehabisan ide di minggu kedua karena belum membagi pilar konten secara terstruktur.</p><h3>Pembagian Pilar 40-30-30</h3><ul><li><strong>40% Edukasi & Nilai:</strong> Tips yang bermanfaat untuk audiens.</li><li><strong>30% Storytelling & Behind the Scene:</strong> Membangun kedekatan emosional.</li><li><strong>30% Penawaran Produk:</strong> Mengubah perhatian menjadi penjualan.</li></ul>",
+      "image": "/static/website/images/porto-2.jpg",
+      "uploadedImage": "",
+      "sourceUrl": "",
+      "status": "published",
+      "author": "Socialyze Team",
+      "publishedAt": "2026-12-04T09:18:24.604Z",
+      "createdAt": "2026-12-04T09:18:24.604Z",
+      "updatedAt": "2026-12-04T09:18:24.604Z",
+      "categoryId": 2
+    },
+    {
+      "id": 3,
+      "title": "Mengapa Campaign Visual yang Playful Lebih Cepat Menarik Perhatian",
+      "slug": "campaign-visual-playful-menarik-perhatian",
+      "excerpt": "Di tengah linimasa yang padat, pendekatan visual yang berani membantu brand berhenti di-scroll.",
+      "body": "<p>Audiens media sosial memutuskan dalam hitungan detik apakah mereka akan berhenti melihat konten Anda atau terus menggulir layar.</p><p>Eksperimen warna kontras, tipografi ekspresif, dan pesan singkat yang tepat sasaran terbukti meningkatkan engagement rate kampanye UMKM.</p>",
+      "image": "/static/website/images/porto-3.jpg",
+      "uploadedImage": "",
+      "sourceUrl": "",
+      "status": "published",
+      "author": "Socialyze Team",
+      "publishedAt": "2026-12-04T09:18:24.604Z",
+      "createdAt": "2026-12-04T09:18:24.604Z",
+      "updatedAt": "2026-12-04T09:18:24.604Z",
+      "categoryId": 3
+    }
+  ],
+  "orders": [
+    {
+      "id": 1,
+      "reference": "SOC-DEMO001",
+      "customerToken": "b3ba49fb-4567-4107-9820-ea9fca02c610",
+      "userId": 2,
+      "name": "Nadia Putri",
+      "email": "pelanggan@socialyze.id",
+      "phone": "081298765432",
+      "notes": "Fokus konten Ramadhan & katalog produk skincare.",
+      "paymentMethod": "QRIS",
+      "paymentLabel": "QRIS (demo)",
+      "paymentStatus": "SUCCESS",
+      "paidAt": "2026-12-04T09:18:24.604Z",
+      "items": [
+        {
+          "name": "Paket Silver Sosial Media",
+          "price": 1600000
+        }
+      ],
+      "total": 1600000,
+      "status": "Sedang Ditinjau",
+      "createdAt": "2026-12-04T09:18:24.604Z"
+    }
+  ],
+  "consultations": [
+    {
+      "id": 1,
+      "reference": "CON-DEMO001",
+      "name": "Raka Pratama",
+      "email": "raka@kopinusantara.id",
+      "service": "Branding & Visual Identity",
+      "budget": "Rp750.000–Rp1.500.000",
+      "brief": "Kami sedang menyiapkan rebranding kemasan kopi literan dan membutuhkan panduan visual untuk Instagram.",
+      "status": "Menunggu ditinjau",
+      "createdAt": "2026-12-04T09:18:24.604Z"
+    }
+  ]
+}

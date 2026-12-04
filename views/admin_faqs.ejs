@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola FAQ — Socialyze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+  <%- include('partials/admin_sidebar', { activeNav: 'faqs' }) %>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <button class="admin-mobile-toggle" id="adminMenuToggle" type="button" aria-label="Buka menu" aria-expanded="false">☰</button>
+      <div class="admin-breadcrumb">SOCIALYZE <span>/</span> ADMIN <span>/</span> KELOLA FAQ</div>
+      <a class="admin-view-site" href="/#faq" target="_blank" rel="noopener">Lihat FAQ di website ↗</a>
+    </header>
+
+    <div class="admin-content-wrap">
+      <% if (messages && messages.length) { %>
+        <div class="admin-alerts">
+          <% messages.forEach(function(msg) { %>
+            <div class="admin-alert <%= msg.type === 'error' ? 'error' : '' %>"><%= msg.text %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <section class="admin-panel">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">CONTENT MANAGEMENT</p>
+            <h2>Kelola FAQ (<%= totalFaqs %>)</h2>
+            <p>Tambah, edit, urutkan, aktifkan, atau nonaktifkan FAQ. Perubahan langsung tayang di halaman utama.</p>
+          </div>
+          <a href="/dashboard/faqs/add/" class="admin-primary-button" style="text-decoration:none;">+ Tambah FAQ</a>
+        </div>
+
+        <div class="admin-order-list">
+          <% if (faqs.length) { %>
+            <% faqs.forEach(function(faq, index) { %>
+              <article class="admin-order-card">
+                <div class="admin-order-main">
+                  <div style="max-width:740px;">
+                    <span class="admin-order-ref">URUTAN #<%= faq.displayOrder %> · ITEM <%= String(index + 1).padStart(2, '0') %></span>
+                    <h3><%= faq.question %></h3>
+                    <p style="margin-top:6px;line-height:1.55;"><%= faq.answer %></p>
+                  </div>
+                  <span class="admin-consult-status" style="background:<%= faq.isActive ? '#e8efd8' : '#f8dddd' %>;color:<%= faq.isActive ? '#31502b' : '#8a1717' %>;">
+                    <%= faq.isActive ? 'Aktif' : 'Nonaktif' %>
+                  </span>
+                </div>
+                <div class="admin-order-actions">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <a href="/dashboard/faqs/<%= faq.id %>/edit/" class="admin-small-button" style="text-decoration:none;">Edit FAQ</a>
+                    <form method="post" action="/dashboard/faqs/<%= faq.id %>/toggle/">
+                      <button type="submit" class="admin-small-button" style="background:#f7f0d2;color:#430709;border:1px solid rgba(67,7,9,0.2);">
+                        <%= faq.isActive ? 'Nonaktifkan' : 'Aktifkan' %>
+                      </button>
+                    </form>
+                  </div>
+                  <form method="post" action="/dashboard/faqs/<%= faq.id %>/delete/" onsubmit="return confirm('Yakin ingin menghapus FAQ ini?');">
+                    <button type="submit" class="admin-delete-button">Hapus</button>
+                  </form>
+                </div>
+              </article>
+            <% }) %>
+          <% } else { %>
+            <div class="admin-empty">
+              <span>?</span>
+              <h3>Belum ada FAQ</h3>
+              <p>Tambahkan pertanyaan dan jawaban untuk membantu pengunjung website.</p>
+            </div>
+          <% } %>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="admin-sidebar-scrim" id="adminSidebarScrim"></div>
+<script>
+(() => {
+  const s = document.getElementById('adminSidebar'), t = document.getElementById('adminMenuToggle'), sc = document.getElementById('adminSidebarScrim');
+  t?.addEventListener('click', () => { const o = s.classList.toggle('is-open'); sc?.classList.toggle('is-visible', o); });
+  sc?.addEventListener('click', () => { s?.classList.remove('is-open'); sc?.classList.remove('is-visible'); });
+})();
+</script>
+</body>
+</html>

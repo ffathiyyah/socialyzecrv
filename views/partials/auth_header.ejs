@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle : 'Akun Socialyze' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+</head>
+<body class="auth-page <%= typeof extraBodyClass !== 'undefined' ? extraBodyClass : '' %>">
+  <main class="auth-wrap">
+    <section class="auth-card">
+      <div class="auth-nav">
+        <a href="/">← Socialyze</a>
+        <% if (user) { %>
+          <form method="post" action="/logout/">
+            <button type="submit" class="auth-link">Logout</button>
+          </form>
+        <% } %>
+      </div>
+      <% if (messages && messages.length) { %>
+        <% messages.forEach(function(msg) { %>
+          <div class="auth-msg" style="<%= msg.type === 'error' ? 'background:#fff0ed;color:#8b2525;border-color:#efc8c1;' : '' %>">
+            <%= msg.text %>
+          </div>
+        <% }) %>
+      <% } %>

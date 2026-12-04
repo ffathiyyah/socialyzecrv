@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Tentang Kami — Socialyze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+  <style>
+    .admin-form-grid { display: grid; gap: 16px; }
+    .admin-form-grid label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: #430709; }
+    .admin-form-grid input, .admin-form-grid textarea {
+      width: 100%; padding: 11px 13px; border: 1px solid rgba(67,7,9,0.22); border-radius: 6px; background: #fff; color: #291b14; font: 14px 'Space Grotesk', sans-serif;
+    }
+  </style>
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+  <%- include('partials/admin_sidebar', { activeNav: 'about' }) %>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <button class="admin-mobile-toggle" id="adminMenuToggle" type="button">☰</button>
+      <div class="admin-breadcrumb">SOCIALYZE <span>/</span> ADMIN <span>/</span> TENTANG KAMI</div>
+      <a class="admin-view-site" href="/#about" target="_blank" rel="noopener">Lihat di website ↗</a>
+    </header>
+
+    <div class="admin-content-wrap">
+      <% if (messages && messages.length) { %>
+        <div class="admin-alerts">
+          <% messages.forEach(function(msg) { %>
+            <div class="admin-alert <%= msg.type === 'error' ? 'error' : '' %>"><%= msg.text %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <section class="admin-panel" style="max-width:820px;">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">COMPANY PROFILE</p>
+            <h2>Kelola Informasi Tentang Kami</h2>
+            <p>Perbarui profil studio, tajuk, deskripsi agensi, dan informasi lokasi yang tampil di halaman utama.</p>
+          </div>
+        </div>
+
+        <form method="post" action="/dashboard/about/" class="admin-form-grid">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+            <label>Eyebrow / Subjudul Atas
+              <input name="eyebrow" value="<%= about.eyebrow %>" required>
+            </label>
+            <label>Monogram / Mark Studio
+              <input name="markText" value="<%= about.markText %>" required>
+            </label>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+            <label>Judul Baris 1
+              <input name="headingLine1" value="<%= about.headingLine1 %>" required>
+            </label>
+            <label>Judul Aksen (Italic)
+              <input name="headingAccent" value="<%= about.headingAccent %>" required>
+            </label>
+          </div>
+          <label>Deskripsi Tentang Kami *
+            <textarea name="description" rows="4" required><%= about.description %></textarea>
+          </label>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+            <label>Teks Tombol CTA
+              <input name="ctaText" value="<%= about.ctaText %>" required>
+            </label>
+            <label>Link Tombol CTA
+              <input name="ctaUrl" value="<%= about.ctaUrl %>" required>
+            </label>
+          </div>
+          <label>Catatan Tahun &amp; Lokasi (Hero)
+            <input name="heroEstText" value="<%= about.heroEstText %>" required>
+          </label>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
+            <a href="/dashboard/" class="admin-delete-button" style="text-decoration:none;color:#430709;border-color:rgba(67,7,9,0.2);">Batal</a>
+            <button type="submit" class="admin-primary-button">Simpan Informasi</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="admin-sidebar-scrim" id="adminSidebarScrim"></div>
+<script>
+(() => {
+  const s = document.getElementById('adminSidebar'), t = document.getElementById('adminMenuToggle'), sc = document.getElementById('adminSidebarScrim');
+  t?.addEventListener('click', () => { const o = s.classList.toggle('is-open'); sc?.classList.toggle('is-visible', o); });
+  sc?.addEventListener('click', () => { s?.classList.remove('is-open'); sc?.classList.remove('is-visible'); });
+})();
+</script>
+</body>
+</html>

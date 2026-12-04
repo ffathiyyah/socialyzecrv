@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= pageTitle %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cp-maroon: #6b0b0d;
+      --cp-dark-maroon: #430709;
+      --cp-lime: #d5de85;
+      --cp-cream: #fff8ca;
+      --cp-paper: #f7f0d2;
+      --cp-brown: #291b14;
+    }
+
+    body.portal-page {
+      margin: 0;
+      background: var(--cp-paper);
+      color: var(--cp-brown);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+    }
+
+    .portal-shell {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      min-height: 100vh;
+    }
+
+    .portal-sidebar {
+      background: var(--cp-dark-maroon);
+      color: var(--cp-cream);
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid rgba(255, 248, 202, 0.12);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      box-sizing: border-box;
+      z-index: 40;
+    }
+
+    .portal-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--cp-cream);
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 248, 202, 0.14);
+      margin-bottom: 18px;
+    }
+
+    .portal-brand img {
+      height: 34px;
+      width: auto;
+      background: var(--cp-cream);
+      padding: 4px 7px;
+      border-radius: 6px;
+    }
+
+    .portal-brand strong {
+      display: block;
+      font-size: 15px;
+      letter-spacing: 0.6px;
+    }
+
+    .portal-brand small {
+      display: block;
+      font: 10px 'DM Mono', monospace;
+      color: var(--cp-lime);
+      letter-spacing: 1.1px;
+    }
+
+    .portal-side-label {
+      font: 10px 'DM Mono', monospace;
+      letter-spacing: 1.2px;
+      color: rgba(255, 248, 202, 0.55);
+      margin: 16px 0 8px 10px;
+    }
+
+    .portal-nav {
+      display: grid;
+      gap: 4px;
+    }
+
+    .portal-nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: rgba(255, 248, 202, 0.88);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .portal-nav-link:hover,
+    .portal-nav-link.active {
+      background: rgba(213, 222, 133, 0.16);
+      color: var(--cp-lime);
+    }
+
+    .portal-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .portal-nav-count {
+      background: var(--cp-lime);
+      color: var(--cp-dark-maroon);
+      font: 700 10px 'DM Mono', monospace;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .portal-user-box {
+      border-top: 1px solid rgba(255, 248, 202, 0.14);
+      padding-top: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .portal-user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .portal-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--cp-lime);
+      color: var(--cp-dark-maroon);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .portal-user-chip b {
+      display: block;
+      font-size: 14px;
+      color: var(--cp-cream);
+    }
+
+    .portal-user-chip small {
+      display: block;
+      font-size: 12px;
+      color: rgba(255, 248, 202, 0.68);
+      word-break: break-all;
+    }
+
+    .portal-logout-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 248, 202, 0.25);
+      background: transparent;
+      color: var(--cp-cream);
+      font: 600 13px 'Space Grotesk', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .portal-logout-btn:hover {
+      background: rgba(255, 248, 202, 0.12);
+    }
+
+    .portal-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .portal-topbar {
+      background: #fffdf7;
+      border-bottom: 1px solid rgba(67, 7, 9, 0.12);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .portal-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .portal-mobile-toggle {
+      display: none;
+      background: var(--cp-dark-maroon);
+      color: var(--cp-cream);
+      border: none;
+      border-radius: 6px;
+      width: 36px;
+      height: 36px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .portal-breadcrumb {
+      font: 500 11px 'DM Mono', monospace;
+      letter-spacing: 0.9px;
+      color: var(--cp-maroon);
+    }
+
+    .portal-cta-btn {
+      background: var(--cp-lime);
+      color: var(--cp-dark-maroon);
+      text-decoration: none;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(67, 7, 9, 0.18);
+      white-space: nowrap;
+    }
+
+    .portal-content {
+      padding: 28px;
+      max-width: 1180px;
+      width: 100%;
+      box-sizing: border-box;
+      display: grid;
+      gap: 26px;
+    }
+
+    .portal-alerts {
+      display: grid;
+      gap: 10px;
+    }
+
+    .portal-alert {
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: #e8efd8;
+      color: #25411f;
+      border: 1px solid rgba(49, 80, 43, 0.25);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .portal-alert.error {
+      background: #fbe8e8;
+      color: #7d1717;
+      border-color: rgba(125, 23, 23, 0.25);
+    }
+
+    .portal-hero {
+      background: linear-gradient(135deg, var(--cp-dark-maroon) 0%, var(--cp-maroon) 100%);
+      color: var(--cp-cream);
+      border-radius: 16px;
+      padding: 28px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: 0 12px 30px rgba(67, 7, 9, 0.14);
+    }
+
+    .portal-hero .eyebrow {
+      font: 11px 'DM Mono', monospace;
+      letter-spacing: 1.2px;
+      color: var(--cp-lime);
+      margin: 0 0 8px;
+    }
+
+    .portal-hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.15;
+    }
+
+    .portal-hero h1 em {
+      color: var(--cp-lime);
+      font-style: italic;
+    }
+
+    .portal-hero p {
+      margin: 0;
+      color: rgba(255, 248, 202, 0.86);
+      max-width: 600px;
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    .portal-account-pill {
+      background: rgba(255, 248, 202, 0.1);
+      border: 1px solid rgba(255, 248, 202, 0.22);
+      border-radius: 12px;
+      padding: 12px 16px;
+      min-width: 220px;
+    }
+
+    .portal-account-pill small {
+      display: block;
+      font: 10px 'DM Mono', monospace;
+      color: var(--cp-lime);
+      letter-spacing: 0.9px;
+      margin-bottom: 4px;
+    }
+
+    .portal-account-pill strong {
+      display: block;
+      font-size: 14px;
+      color: var(--cp-cream);
+    }
+
+    .portal-account-pill span {
+      display: block;
+      font-size: 12px;
+      color: rgba(255, 248, 202, 0.78);
+      margin-top: 2px;
+    }
+
+    .portal-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .portal-stat-card {
+      background: #fffdf7;
+      border: 1px solid rgba(67, 7, 9, 0.14);
+      border-radius: 14px;
+      padding: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .portal-stat-card.accent-lime {
+      background: var(--cp-lime);
+      border-color: rgba(67, 7, 9, 0.2);
+      color: var(--cp-dark-maroon);
+    }
+
+    .portal-stat-card.accent-dark {
+      background: var(--cp-dark-maroon);
+      color: var(--cp-cream);
+    }
+
+    .portal-stat-label {
+      font: 10px 'DM Mono', monospace;
+      letter-spacing: 1px;
+      opacity: 0.78;
+    }
+
+    .portal-stat-val {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .portal-stat-sub {
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    .portal-panel {
+      background: #fffdf7;
+      border: 1px solid rgba(67, 7, 9, 0.14);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .portal-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(67, 7, 9, 0.1);
+    }
+
+    .portal-panel-head .eyebrow {
+      font: 10px 'DM Mono', monospace;
+      color: var(--cp-maroon);
+      letter-spacing: 1px;
+      margin: 0 0 4px;
+    }
+
+    .portal-panel-head h2 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--cp-dark-maroon);
+    }
+
+    .portal-panel-head p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #6b574b;
+    }
+
+    .portal-table-wrap {
+      overflow-x: auto;
+    }
+
+    .portal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .portal-table th {
+      text-align: left;
+      font: 700 10px 'DM Mono', monospace;
+      letter-spacing: 0.9px;
+      color: #7d675b;
+      padding: 10px 12px;
+      border-bottom: 2px solid rgba(67, 7, 9, 0.12);
+      white-space: nowrap;
+    }
+
+    .portal-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid rgba(67, 7, 9, 0.08);
+      vertical-align: top;
+    }
+
+    .portal-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font: 700 11px 'DM Mono', monospace;
+      white-space: nowrap;
+    }
+
+    .badge-paid { background: #e8efd8; color: #2b4b25; }
+    .badge-pending { background: #fff0c2; color: #7a5200; }
+    .badge-failed { background: #fbe2e2; color: #8b1e1e; }
+    .badge-work { background: var(--cp-paper); color: var(--cp-dark-maroon); border: 1px solid rgba(67, 7, 9, 0.18); }
+    .badge-done { background: var(--cp-lime); color: var(--cp-dark-maroon); }
+
+    .portal-btn-sm {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      background: var(--cp-maroon);
+      color: var(--cp-cream);
+      margin-top: 6px;
+    }
+
+    .portal-btn-sm:hover { background: var(--cp-dark-maroon); }
+
+    /* HASIL PROJECT SAYA */
+    .deliverables-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .project-result-card {
+      border: 1px solid rgba(67, 7, 9, 0.16);
+      border-radius: 14px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .project-result-head {
+      background: var(--cp-paper);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(67, 7, 9, 0.1);
+    }
+
+    .project-result-head small {
+      display: block;
+      font: 11px 'DM Mono', monospace;
+      color: var(--cp-maroon);
+    }
+
+    .project-result-head h3 {
+      margin: 4px 0 0;
+      font-size: 17px;
+      color: var(--cp-dark-maroon);
+    }
+
+    .project-result-body {
+      padding: 18px 20px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .project-complete-banner {
+      background: var(--cp-lime);
+      color: var(--cp-dark-maroon);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .project-pending-box {
+      background: #fffdf4;
+      border: 1px dashed rgba(67, 7, 9, 0.28);
+      border-radius: 10px;
+      padding: 18px;
+      font-size: 14px;
+      color: #5b483e;
+      line-height: 1.55;
+    }
+
+    .deliverable-item-card {
+      background: #fffdf7;
+      border: 1px solid rgba(67, 7, 9, 0.12);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .deliverable-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .deliverable-item-top h4 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--cp-dark-maroon);
+    }
+
+    .deliverable-item-top time {
+      font: 11px 'DM Mono', monospace;
+      color: #7d675b;
+    }
+
+    .deliverable-admin-note {
+      background: var(--cp-paper);
+      border-left: 3px solid var(--cp-maroon);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      color: var(--cp-brown);
+    }
+
+    .deliverable-files-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .deliverable-file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fff;
+      border: 1px solid rgba(67, 7, 9, 0.14);
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+
+    .deliverable-file-meta strong {
+      display: block;
+      font-size: 14px;
+      color: var(--cp-dark-maroon);
+    }
+
+    .deliverable-file-meta small {
+      font: 11px 'DM Mono', monospace;
+      color: #7d675b;
+    }
+
+    .deliverable-download-btn {
+      background: var(--cp-dark-maroon);
+      color: var(--cp-cream);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .deliverable-download-btn:hover {
+      background: var(--cp-maroon);
+    }
+
+    /* PROFIL PENGGUNA */
+    .portal-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .portal-form-grid label {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cp-dark-maroon);
+    }
+
+    .portal-form-grid input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(67, 7, 9, 0.22);
+      background: #fff;
+      color: var(--cp-brown);
+      font: 14px 'Space Grotesk', sans-serif;
+    }
+
+    .portal-save-btn {
+      background: var(--cp-dark-maroon);
+      color: var(--cp-cream);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font: 700 14px 'Space Grotesk', sans-serif;
+      cursor: pointer;
+    }
+
+    .portal-save-btn:hover {
+      background: var(--cp-maroon);
+    }
+
+    .portal-scrim {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(41, 27, 20, 0.45);
+      z-index: 35;
+    }
+
+    @media (max-width: 960px) {
+      .portal-shell {
+        grid-template-columns: 1fr;
+      }
+      .portal-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 270px;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+      }
+      .portal-sidebar.is-open {
+        transform: translateX(0);
+      }
+      .portal-scrim.is-visible {
+        display: block;
+      }
+      .portal-mobile-toggle {
+        display: grid;
+        place-items: center;
+      }
+      .portal-topbar,
+      .portal-content {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body class="portal-page">
+<% const displayName = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username; %>
+
+<div class="portal-shell">
+  <aside class="portal-sidebar" id="portalSidebar">
+    <div>
+      <a class="portal-brand" href="/">
+        <img src="/static/website/images/logo.png" alt="Socialyze">
+        <span>
+          <strong>SOCIALYZE</strong>
+          <small>CLIENT PORTAL</small>
+        </span>
+      </a>
+
+      <div class="portal-side-label">MENU PORTAL</div>
+      <nav class="portal-nav" aria-label="Navigasi client portal">
+        <a class="portal-nav-link active" href="#overview">
+          <span class="portal-nav-left"><span>▦</span><span>Ringkasan</span></span>
+        </a>
+        <a class="portal-nav-link" href="#orders">
+          <span class="portal-nav-left"><span>▣</span><span>Riwayat Pesanan</span></span>
+          <span class="portal-nav-count"><%= totalOrdersCount %></span>
+        </a>
+        <a class="portal-nav-link" href="#deliverables">
+          <span class="portal-nav-left"><span>❐</span><span>Hasil Project Saya</span></span>
+          <span class="portal-nav-count"><%= totalDeliverablesCount %></span>
+        </a>
+        <a class="portal-nav-link" href="#profile">
+          <span class="portal-nav-left"><span>⚙</span><span>Profil Pengguna</span></span>
+        </a>
+
+        <div class="portal-side-label">EXPLORE</div>
+        <a class="portal-nav-link" href="/#packages">
+          <span class="portal-nav-left"><span>✦</span><span>Pesan Paket Baru</span></span>
+        </a>
+        <a class="portal-nav-link" href="/">
+          <span class="portal-nav-left"><span>↗</span><span>Kembali ke Website</span></span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="portal-user-box">
+      <div class="portal-user-chip">
+        <span class="portal-avatar"><%= displayName.slice(0, 1).toUpperCase() %></span>
+        <span>
+          <b><%= displayName %></b>
+          <small><%= user.email %></small>
+        </span>
+      </div>
+      <form method="post" action="/logout/">
+        <button class="portal-logout-btn" type="submit">↪ Keluar dari Akun</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="portal-main">
+    <header class="portal-topbar">
+      <div class="portal-topbar-left">
+        <button class="portal-mobile-toggle" id="portalMenuToggle" type="button" aria-label="Buka menu">☰</button>
+        <div class="portal-breadcrumb">SOCIALYZE / CLIENT PORTAL / DASHBOARD</div>
+      </div>
+      <a class="portal-cta-btn" href="/#packages">+ Pesan Layanan Baru ↗</a>
+    </header>
+
+    <div class="portal-content">
+      <% if (messages && messages.length) { %>
+        <div class="portal-alerts">
+          <% messages.forEach(function(msg) { %>
+            <div class="portal-alert <%= msg.type === 'error' ? 'error' : '' %>"><%= msg.text %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <!-- A. RINGKASAN DASHBOARD -->
+      <section class="portal-hero" id="overview">
+        <div>
+          <p class="eyebrow">SELAMAT DATANG DI CLIENT PORTAL</p>
+          <h1>Halo, <em><%= displayName %>!</em></h1>
+          <p>Pantau progres pengerjaan pesanan, cek status transaksi, dan unduh seluruh hasil project brand kamu langsung dari sini.</p>
+        </div>
+        <div class="portal-account-pill">
+          <small>INFORMASI AKUN</small>
+          <strong>@<%= user.username %></strong>
+          <span><%= user.email %></span>
+          <span><%= user.phone || 'No. WhatsApp belum diisi' %></span>
+        </div>
+      </section>
+
+      <section class="portal-stats-grid" aria-label="Ringkasan statistik pesanan">
+        <article class="portal-stat-card accent-dark">
+          <span class="portal-stat-label">TOTAL PESANAN</span>
+          <strong class="portal-stat-val"><%= totalOrdersCount %></strong>
+          <span class="portal-stat-sub">Seluruh riwayat transaksi</span>
+        </article>
+        <article class="portal-stat-card">
+          <span class="portal-stat-label">SEDANG DIPROSES</span>
+          <strong class="portal-stat-val" style="color:var(--cp-maroon);"><%= inProgressCount %></strong>
+          <span class="portal-stat-sub">Menunggu konfirmasi / ditinjau</span>
+        </article>
+        <article class="portal-stat-card accent-lime">
+          <span class="portal-stat-label">PROJECT SELESAI</span>
+          <strong class="portal-stat-val"><%= completedCount %></strong>
+          <span class="portal-stat-sub">Siap digunakan untuk brand</span>
+        </article>
+        <article class="portal-stat-card">
+          <span class="portal-stat-label">FILE HASIL PROJECT</span>
+          <strong class="portal-stat-val"><%= totalDeliverablesCount %></strong>
+          <span class="portal-stat-sub">Total file siap diunduh</span>
+        </article>
+      </section>
+
+      <!-- B. RIWAYAT PESANAN -->
+      <section class="portal-panel" id="orders">
+        <div class="portal-panel-head">
+          <div>
+            <p class="eyebrow">ORDER HISTORY</p>
+            <h2>Riwayat Pesanan</h2>
+            <p>Daftar seluruh paket layanan yang pernah Anda pesan beserta status pembayaran &amp; pengerjaan.</p>
+          </div>
+          <a href="/#packages" class="portal-btn-sm" style="margin-top:0;">+ Tambah Pesanan</a>
+        </div>
+
+        <% if (orders.length) { %>
+          <div class="portal-table-wrap">
+            <table class="portal-table">
+              <thead>
+                <tr>
+                  <th>Nomor Pesanan</th>
+                  <th>Layanan / Paket</th>
+                  <th>Total</th>
+                  <th>Status Pembayaran</th>
+                  <th>Status Pengerjaan</th>
+                  <th>Tanggal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% orders.forEach(function(order) { %>
+                  <tr>
+                    <td>
+                      <strong><%= order.reference %></strong>
+                      <div style="font-size:12px;color:#7d675b;"><%= order.paymentLabel || order.paymentMethod %></div>
+                    </td>
+                    <td><%= (order.items || []).map(i => i.name).join(', ') || '-' %></td>
+                    <td><strong>Rp<%= formatRupiah(order.total) %></strong></td>
+                    <td>
+                      <% if (order.paymentStatus === 'SUCCESS') { %>
+                        <span class="portal-badge badge-paid">Lunas</span>
+                      <% } else if (order.paymentStatus === 'PENDING') { %>
+                        <span class="portal-badge badge-pending">Menunggu Bayar</span>
+                        <div>
+                          <a href="/payment/<%= encodeURIComponent(order.reference) %>/" class="portal-btn-sm">Bayar Sekarang ↗</a>
+                        </div>
+                      <% } else { %>
+                        <span class="portal-badge badge-failed"><%= order.paymentStatus === 'CANCELLED' ? 'Dibatalkan' : 'Gagal' %></span>
+                        <form method="post" action="/payment/<%= encodeURIComponent(order.reference) %>/retry/">
+                          <button type="submit" class="portal-btn-sm">Bayar Ulang ↗</button>
+                        </form>
+                      <% } %>
+                    </td>
+                    <td>
+                      <span class="portal-badge <%= order.status === 'Selesai' ? 'badge-done' : 'badge-work' %>">
+                        <%= order.status %>
+                      </span>
+                    </td>
+                    <td style="white-space:nowrap;font-size:13px;color:#6b574b;">
+                      <%= formatDateId(order.createdAt, true) %>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div class="project-pending-box">
+            Belum ada pesanan yang terhubung dengan akun Anda. Pilih paket layanan di halaman utama untuk memulai project bersama Socialyze.
+          </div>
+        <% } %>
+      </section>
+
+      <!-- C. HASIL PROJECT SAYA -->
+      <section class="portal-panel" id="deliverables">
+        <div class="portal-panel-head">
+          <div>
+            <p class="eyebrow">CLIENT DELIVERABLES</p>
+            <h2>Hasil Project Saya</h2>
+            <p>Unduh hasil desain, dokumen strategi, atau file final project Anda berdasarkan masing-masing pesanan.</p>
+          </div>
+        </div>
+
+        <% if (orders.length) { %>
+          <div class="deliverables-grid">
+            <% orders.forEach(function(order) { %>
+              <% const orderResults = deliverablesByOrder[order.id] || []; %>
+              <article class="project-result-card">
+                <div class="project-result-head">
+                  <div>
+                    <small><%= order.reference %> · <%= formatDateId(order.createdAt) %></small>
+                    <h3><%= (order.items || []).map(i => i.name).join(' + ') || 'Pesanan Layanan Socialyze' %></h3>
+                  </div>
+                  <span class="portal-badge <%= order.status === 'Selesai' ? 'badge-done' : 'badge-work' %>">
+                    <%= order.status %>
+                  </span>
+                </div>
+
+                <div class="project-result-body">
+                  <% if (order.status === 'Selesai') { %>
+                    <div class="project-complete-banner">
+                      <span>✓</span>
+                      <span>Project untuk pesanan <strong><%= order.reference %></strong> telah <strong>Selesai</strong>! Terima kasih telah berkolaborasi dengan Socialyze Creative Agency.</span>
+                    </div>
+                  <% } %>
+
+                  <% if (orderResults.length) { %>
+                    <% orderResults.forEach(function(item) { %>
+                      <div class="deliverable-item-card">
+                        <div class="deliverable-item-top">
+                          <h4><%= item.title %></h4>
+                          <time>Diunggah: <%= formatDateId(item.createdAt, true) %></time>
+                        </div>
+                        <% if (item.description) { %>
+                          <p style="margin:0;font-size:14px;color:#4f3f36;line-height:1.5;"><%= item.description %></p>
+                        <% } %>
+                        <% if (item.adminNotes) { %>
+                          <div class="deliverable-admin-note">
+                            <strong>Catatan dari Tim Socialyze:</strong><br>
+                            <%= item.adminNotes %>
+                          </div>
+                        <% } %>
+
+                        <div class="deliverable-files-grid">
+                          <% (item.files || []).forEach(function(f) { %>
+                            <div class="deliverable-file-item">
+                              <div class="deliverable-file-meta">
+                                <strong><%= f.originalName %></strong>
+                                <small><%= formatFileSize(f.size) %> · Diunggah <%= formatDateId(f.uploadedAt, true) %></small>
+                              </div>
+                              <a class="deliverable-download-btn" href="/deliverables/download/<%= item.id %>/<%= f.id %>/">
+                                Unduh File ⬇
+                              </a>
+                            </div>
+                          <% }) %>
+                        </div>
+                      </div>
+                    <% }) %>
+                  <% } else if (order.status === 'Dibatalkan') { %>
+                    <div class="project-pending-box">
+                      Pesanan ini berstatus dibatalkan sehingga tidak memiliki file hasil pekerjaan.
+                    </div>
+                  <% } else { %>
+                    <div class="project-pending-box">
+                      Project kamu sedang dalam proses pengerjaan. Hasil pekerjaan akan tersedia di halaman ini setelah diunggah oleh tim Socialyze.
+                    </div>
+                  <% } %>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <div class="project-pending-box">
+            Project kamu sedang dalam proses pengerjaan. Hasil pekerjaan akan tersedia di halaman ini setelah diunggah oleh tim Socialyze.
+          </div>
+        <% } %>
+      </section>
+
+      <!-- D. PROFIL PENGGUNA -->
+      <section class="portal-panel" id="profile">
+        <div class="portal-panel-head">
+          <div>
+            <p class="eyebrow">ACCOUNT SETTINGS</p>
+            <h2>Profil Pengguna</h2>
+            <p>Perbarui informasi kontak agar tim kami mudah berkoordinasi selama pengerjaan project.</p>
+          </div>
+        </div>
+
+        <form method="post" action="/my-dashboard/">
+          <div class="portal-form-grid">
+            <label>Nama Depan
+              <input name="firstName" value="<%= user.firstName || '' %>" placeholder="Nama depan">
+            </label>
+            <label>Nama Belakang
+              <input name="lastName" value="<%= user.lastName || '' %>" placeholder="Nama belakang">
+            </label>
+            <label>Email Aktif *
+              <input name="email" type="email" value="<%= user.email || '' %>" required placeholder="nama@email.com">
+            </label>
+            <label>Nomor WhatsApp / Telepon
+              <input name="phone" value="<%= user.phone || '' %>" placeholder="08xxxxxxxxxx">
+            </label>
+          </div>
+          <div style="margin-top:18px;display:flex;justify-content:flex-end;">
+            <button type="submit" class="portal-save-btn">Simpan Perubahan Profil</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="portal-scrim" id="portalScrim"></div>
+
+<script>
+(() => {
+  const sidebar = document.getElementById('portalSidebar');
+  const toggle = document.getElementById('portalMenuToggle');
+  const scrim = document.getElementById('portalScrim');
+  const closeMenu = () => {
+    sidebar?.classList.remove('is-open');
+    scrim?.classList.remove('is-visible');
+  };
+  toggle?.addEventListener('click', () => {
+    const open = sidebar?.classList.toggle('is-open');
+    scrim?.classList.toggle('is-visible', Boolean(open));
+  });
+  scrim?.addEventListener('click', closeMenu);
+  sidebar?.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+})();
+</script>
+</body>
+</html>

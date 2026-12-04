@@ -1,0 +1,99 @@
+<aside class="admin-sidebar" id="adminSidebar">
+  <a class="admin-brand" href="/dashboard/">
+    <img src="/static/website/images/logo.png" alt="Socialyze">
+    <span>
+      <strong>SOCIALYZE</strong>
+      <small>CREATIVE ADMIN</small>
+    </span>
+  </a>
+
+  <div class="admin-side-label">OVERVIEW</div>
+  <nav class="admin-nav" aria-label="Navigasi admin">
+    <a class="admin-nav-link <%= activeNav === 'dashboard' ? 'active' : '' %>" href="/dashboard/">
+      <span class="admin-nav-icon">▦</span>
+      <span>Dashboard</span>
+    </a>
+    <a class="admin-nav-link" href="/dashboard/#statistics">
+      <span class="admin-nav-icon">▤</span>
+      <span>Ringkasan Statistik</span>
+    </a>
+
+    <div class="admin-side-label">TRANSAKSI &amp; KLIEN</div>
+    <a class="admin-nav-link" href="/dashboard/#orders">
+      <span class="admin-nav-icon">▣</span>
+      <span>Data Pesanan</span>
+      <% if (typeof totalOrders !== 'undefined') { %>
+        <span class="admin-nav-count"><%= totalOrders %></span>
+      <% } %>
+    </a>
+    <a class="admin-nav-link <%= activeNav === 'results' ? 'active' : '' %>" href="/dashboard/results/">
+      <span class="admin-nav-icon">❐</span>
+      <span>Kelola Hasil Layanan</span>
+      <% if (typeof totalDeliverables !== 'undefined') { %>
+        <span class="admin-nav-count"><%= totalDeliverables %></span>
+      <% } %>
+    </a>
+    <a class="admin-nav-link" href="/dashboard/#consultations">
+      <span class="admin-nav-icon">✳</span>
+      <span>Konsultasi</span>
+      <% if (typeof totalConsultations !== 'undefined') { %>
+        <span class="admin-nav-count"><%= totalConsultations %></span>
+      <% } %>
+    </a>
+
+    <div class="admin-side-label">KELOLA KONTEN</div>
+    <a class="admin-nav-link <%= activeNav === 'services' ? 'active' : '' %>" href="/dashboard/services/">
+      <span class="admin-nav-icon">✦</span>
+      <span>Kelola Layanan</span>
+    </a>
+    <a class="admin-nav-link <%= activeNav === 'packages' ? 'active' : '' %>" href="/dashboard/packages/">
+      <span class="admin-nav-icon">◈</span>
+      <span>Kelola Paket</span>
+    </a>
+    <a class="admin-nav-link <%= activeNav === 'portfolio' ? 'active' : '' %>" href="/dashboard/portfolio/">
+      <span class="admin-nav-icon">◫</span>
+      <span>Kelola Portofolio</span>
+    </a>
+    <a class="admin-nav-link <%= activeNav === 'articles' ? 'active' : '' %>" href="/dashboard/articles/">
+      <span class="admin-nav-icon">▤</span>
+      <span>Kelola Artikel</span>
+    </a>
+    <a class="admin-nav-link <%= activeNav === 'faqs' ? 'active' : '' %>" href="/dashboard/faqs/">
+      <span class="admin-nav-icon">?</span>
+      <span>Kelola FAQ</span>
+    </a>
+    <a class="admin-nav-link <%= activeNav === 'about' ? 'active' : '' %>" href="/dashboard/about/">
+      <span class="admin-nav-icon">★</span>
+      <span>Tentang Kami</span>
+    </a>
+
+    <div class="admin-side-label">PENGGUNA &amp; AKUN</div>
+    <a class="admin-nav-link <%= activeNav === 'users' ? 'active' : '' %>" href="/dashboard/users/">
+      <span class="admin-nav-icon">◉</span>
+      <span>Kelola Pengguna</span>
+    </a>
+    <a class="admin-nav-link <%= activeNav === 'profile' ? 'active' : '' %>" href="/admin-profile/">
+      <span class="admin-nav-icon">⚙</span>
+      <span>Pengaturan Akun</span>
+    </a>
+    <a class="admin-nav-link" href="/" target="_blank" rel="noopener">
+      <span class="admin-nav-icon">↗</span>
+      <span>Lihat Website</span>
+    </a>
+  </nav>
+
+  <div class="admin-sidebar-bottom">
+    <div class="admin-user-chip">
+      <span class="admin-avatar"><%= (user.username || 'A').slice(0, 1).toUpperCase() %></span>
+      <span>
+        <b><%= user.username %></b>
+        <small>Administrator</small>
+      </span>
+    </div>
+    <form method="post" action="/logout/">
+      <button class="admin-logout" type="submit">
+        <span>↪</span> Logout
+      </button>
+    </form>
+  </div>
+</aside>

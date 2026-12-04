@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Hasil Layanan — Socialyze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+  <style>
+    .admin-form-grid { display: grid; gap: 16px; }
+    .admin-form-grid label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: #430709; }
+    .admin-form-grid input:not([type="checkbox"]), .admin-form-grid textarea, .admin-form-grid select {
+      width: 100%; padding: 11px 13px; border: 1px solid rgba(67,7,9,0.22); border-radius: 6px; background: #fff; color: #291b14; font: 14px 'Space Grotesk', sans-serif;
+    }
+    .admin-check-row { display: flex !important; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+    .file-item-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: #fffdf7;
+      border: 1px solid rgba(67,7,9,0.12);
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+  <%- include('partials/admin_sidebar', { activeNav: 'results' }) %>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <button class="admin-mobile-toggle" id="adminMenuToggle" type="button">☰</button>
+      <div class="admin-breadcrumb">SOCIALYZE <span>/</span> ADMIN <span>/</span> EDIT HASIL LAYANAN</div>
+      <a class="admin-view-site" href="/dashboard/results/">← Kembali ke Hasil Layanan</a>
+    </header>
+
+    <div class="admin-content-wrap">
+      <% if (messages && messages.length) { %>
+        <div class="admin-alerts">
+          <% messages.forEach(function(msg) { %>
+            <div class="admin-alert <%= msg.type === 'error' ? 'error' : '' %>"><%= msg.text %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <section class="admin-panel" style="max-width:860px;margin-bottom:20px;">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">PESANAN <%= deliverable.orderReference %></p>
+            <h2>Edit Hasil Layanan</h2>
+            <p>Klien: <strong><%= deliverable.customerEmail %></strong></p>
+          </div>
+        </div>
+
+        <form method="post" action="/dashboard/results/<%= deliverable.id %>/edit/" enctype="multipart/form-data" class="admin-form-grid">
+          <label>Judul Hasil Pekerjaan *
+            <input name="title" value="<%= deliverable.title %>" required>
+          </label>
+          <label>Deskripsi Hasil Pekerjaan
+            <textarea name="description" rows="3"><%= deliverable.description %></textarea>
+          </label>
+          <label>Catatan Admin untuk Klien
+            <textarea name="adminNotes" rows="3"><%= deliverable.adminNotes %></textarea>
+          </label>
+          <% if (order) { %>
+            <label>Status Pengerjaan Pesanan (<%= order.reference %>)
+              <select name="orderStatus">
+                <% ORDER_STATUSES.forEach(function(st) { %>
+                  <option value="<%= st %>" <%= order.status === st ? 'selected' : '' %>><%= st %></option>
+                <% }) %>
+              </select>
+            </label>
+          <% } %>
+          <label>Tambah atau Ganti File Hasil Pekerjaan (opsional, multi-file)
+            <input type="file" name="files" multiple>
+          </label>
+          <label class="admin-check-row">
+            <input type="checkbox" name="replaceExisting">
+            Ganti semua file lama jika mengunggah file baru (hapus file sebelumnya)
+          </label>
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <a href="/dashboard/results/" class="admin-delete-button" style="text-decoration:none;color:#430709;border-color:rgba(67,7,9,0.2);">Kembali</a>
+            <button type="submit" class="admin-primary-button">Simpan Perubahan</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="admin-panel" style="max-width:860px;">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">LAMPIRAN SAAT INI</p>
+            <h2>Daftar File Terunggah (<%= deliverable.files.length %>)</h2>
+          </div>
+        </div>
+        <div style="display:grid;gap:10px;">
+          <% if (deliverable.files.length) { %>
+            <% deliverable.files.forEach(function(f) { %>
+              <div class="file-item-box">
+                <div>
+                  <strong><%= f.originalName %></strong>
+                  <div style="font-size:12px;color:#806b62;"><%= formatFileSize(f.size) %> · Diunggah <%= formatDateId(f.uploadedAt, true) %></div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <a href="/deliverables/download/<%= deliverable.id %>/<%= f.id %>/" class="admin-small-button" style="text-decoration:none;">Unduh ⬇</a>
+                  <form method="post" action="/dashboard/results/<%= deliverable.id %>/files/<%= f.id %>/delete/" onsubmit="return confirm('Hapus file <%= f.originalName %>?');">
+                    <button type="submit" class="admin-delete-button">Hapus File</button>
+                  </form>
+                </div>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <p style="color:#806b62;">Belum ada file terlampir. Gunakan formulir di atas untuk mengunggah file.</p>
+          <% } %>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="admin-sidebar-scrim" id="adminSidebarScrim"></div>
+<script>
+(() => {
+  const s = document.getElementById('adminSidebar'), t = document.getElementById('adminMenuToggle'), sc = document.getElementById('adminSidebarScrim');
+  t?.addEventListener('click', () => { const o = s.classList.toggle('is-open'); sc?.classList.toggle('is-visible', o); });
+  sc?.addEventListener('click', () => { s?.classList.remove('is-open'); sc?.classList.remove('is-visible'); });
+})();
+</script>
+</body>
+</html>

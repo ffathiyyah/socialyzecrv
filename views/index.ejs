@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Socialyze Creative Agency — branding, social media management, dan content creation.">
+  <title>SOCIALYZE — Creative Agency</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+  <style>
+    .inline-form-error {
+      background: #fff0ed;
+      color: #8b2525;
+      border: 1px solid #efc8c1;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .payment-thankyou-banner {
+      position: relative;
+      z-index: 30;
+      background: #d5de85;
+      color: #291b14;
+      border-bottom: 2px solid #430709;
+      padding: 14px max(4%, calc((100% - 1320px)/2));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+    .payment-thankyou-banner strong { color: #430709; }
+    .payment-thankyou-banner a {
+      background: #430709;
+      color: #fff8ca;
+      padding: 8px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .nav-user-pill {
+      font-weight: 600;
+      color: #6b0b0d;
+    }
+    .nav-logout-form {
+      display: inline;
+      margin: 0;
+    }
+    .nav-logout-btn {
+      background: transparent;
+      border: 1px solid rgba(67, 7, 9, 0.25);
+      color: inherit;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+    }
+    .nav-logout-btn:hover {
+      background: #430709;
+      color: #fff8ca;
+    }
+    .success-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <% if (hasPaymentResult && paymentOrder) { %>
+    <% if (paymentOrder.paymentStatus === 'SUCCESS') { %>
+      <div class="payment-thankyou-banner" role="status">
+        <div>
+          <strong>✓ Terima Kasih! Transaksi Berhasil.</strong>
+          Pembayaran kamu telah berhasil diterima (<%= paymentOrder.reference %> · Rp<%= formatRupiah(paymentOrder.total) %> · <%= paymentOrder.paymentLabel || paymentOrder.paymentMethod %>). Tim kami akan segera memproses pesananmu.
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <% if (user) { %>
+            <a href="<%= user.isStaff ? '/dashboard/' : '/my-dashboard/' %>">Lihat Pesanan Saya ↗</a>
+          <% } else { %>
+            <a href="/login/?next=%2Fmy-dashboard%2F">Login &amp; Lihat Pesanan ↗</a>
+          <% } %>
+        </div>
+      </div>
+    <% } else if (paymentOrder.paymentStatus === 'PENDING') { %>
+      <div class="payment-thankyou-banner" style="background:#fff0c2;color:#5c3d00;" role="status">
+        <div>
+          <strong>◷ Pembayaran Menunggu Konfirmasi.</strong>
+          Transaksi untuk pesanan <strong><%= paymentOrder.reference %></strong> (Rp<%= formatRupiah(paymentOrder.total) %>) masih menunggu penyelesaian pembayaran.
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <a href="/payment/<%= encodeURIComponent(paymentOrder.reference) %>/">Selesaikan Pembayaran ↗</a>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="payment-thankyou-banner" style="background:#fff0ed;color:#8b2525;" role="status">
+        <div>
+          <strong>✕ Pembayaran Belum Berhasil / Dibatalkan.</strong>
+          Transaksi untuk pesanan <strong><%= paymentOrder.reference %></strong> (Rp<%= formatRupiah(paymentOrder.total) %>) dibatalkan atau gagal.
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <form method="post" action="/payment/<%= encodeURIComponent(paymentOrder.reference) %>/retry/" style="margin:0;">
+            <button type="submit" style="background:#430709;color:#fff8ca;padding:8px 14px;border-radius:999px;border:none;font-size:12px;font-weight:700;cursor:pointer;">Bayar Ulang ↗</button>
+          </form>
+        </div>
+      </div>
+    <% } %>
+  <% } %>
+
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Socialyze beranda">
+      <img src="/static/website/images/logo.png" alt="SOCIALYZE Creative Agency">
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-expanded="false">☰</button>
+
+    <nav class="nav" id="mainNav">
+      <a href="#services">Layanan</a>
+      <a href="#portfolio">Portofolio</a>
+      <a href="#packages">Paket</a>
+      <a href="#faq">FAQ</a>
+      <a href="#about">Tentang</a>
+      <a href="/artikel/">Artikel</a>
+      <% if (user) { %>
+        <a class="nav-user-pill" href="<%= user.isStaff ? '/dashboard/' : '/my-dashboard/' %>">
+          <%= user.isStaff ? 'Admin Dashboard' : 'Dashboard (' + user.username + ')' %>
+        </a>
+        <form method="post" action="/logout/" class="nav-logout-form">
+          <button type="submit" class="nav-logout-btn">Logout</button>
+        </form>
+      <% } else { %>
+        <a href="/login/">Login</a>
+        <a href="/register/">Daftar</a>
+      <% } %>
+      <a class="nav-cta" href="#packages">Pesan Layanan ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero section" id="home">
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><span class="dot"></span> STRATEGY · DESIGN · SOCIAL</p>
+        <h1>Make your brand<br><em>impossible</em> to ignore.</h1>
+        <p class="hero-desc">Kami mendampingi UMKM tampil percaya diri dengan strategi kreatif, visual kuat, dan konten berdampak.</p>
+        <div class="hero-actions"><a class="button button-lime" href="#packages">Lihat Paket Kami <span>↗</span></a><a class="text-link" href="#portfolio">Jelajahi karya <span>↓</span></a></div>
+        <div class="hero-note"><span>✳</span><p>BUILT FOR BOLD IDEAS<br><b><%= aboutContent ? aboutContent.heroEstText : 'Est. 2026 · Makassar' %></b></p></div>
+      </div>
+      <div class="hero-art reveal" aria-label="Komposisi seni 3D Socialyze">
+        <canvas class="hero-3d-canvas" id="hero3DCanvas" aria-hidden="true"></canvas>
+        <div class="art-top"><span>CREATIVE DEPT.</span><span>NO. 026</span></div>
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="art-sticker">BUILD<br>YOUR<br><i>BRAND!</i></div>
+        <div class="art-sun">✳</div><div class="art-bottom"><span>BRAND<br>STUDIO</span><b>SC®</b><span>GOOD IDEAS<br>TRAVEL FAR.</span></div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-label="Layanan Socialyze"><div class="ticker-track">BRANDING ✳ SOCIAL MEDIA ✳ CONTENT CREATION ✳ CREATIVE STRATEGY ✳ BRANDING ✳ SOCIAL MEDIA ✳ CONTENT CREATION ✳ CREATIVE STRATEGY ✳</div></div>
+
+    <section class="section services-section" id="services">
+      <div class="section-heading reveal"><div><p class="eyebrow">WHAT WE DO ?</p><h2>Good ideas.<br><em>Great execution.</em></h2></div><p>Kami merancang pengalaman brand yang terasa relevan, konsisten, dan mudah diingat.</p></div>
+
+      <div class="service-grid">
+        <% if (services.length) { %>
+          <% services.forEach(function(service, idx) { %>
+            <article class="service-card <%= idx % 2 === 1 ? 'service-card-lime' : '' %> reveal">
+              <span class="card-number"><%= service.categoryLabel %></span>
+              <div class="service-icon"><%= service.icon || '✳' %></div>
+              <h3><%= service.name %></h3>
+              <p><%= service.description %></p>
+              <a href="#packages">Explore service ↗</a>
+            </article>
+          <% }) %>
+        <% } else { %>
+          <div class="articles-empty">
+            <span aria-hidden="true">✳</span>
+            <h3>Layanan sedang disiapkan.</h3>
+            <p>Silakan kembali lagi untuk melihat layanan Socialyze.</p>
+          </div>
+        <% } %>
+      </div>
+    </section>
+
+    <section class="section portfolio-section" id="portfolio">
+      <div class="section-heading reveal"><div><p class="eyebrow">LAYANAN KAMI</p><h2>Proof, not<br><em>promises.</em></h2></div><p>Beberapa contoh karya untuk menunjukkan arah visual yang bisa kami kembangkan bersama brand kamu.</p></div>
+      <div class="portfolio-filters" role="group" aria-label="Filter portofolio">
+        <button class="filter-button active" data-filter="all">Semua karya</button><button class="filter-button" data-filter="branding">Branding</button><button class="filter-button" data-filter="social">Social media</button><button class="filter-button" data-filter="content">Content</button>
+      </div>
+      <div class="portfolio-grid" id="portfolioGrid">
+        <% portfolios.forEach(function(item, idx) { %>
+          <button class="portfolio-item portfolio-<%= idx === 0 ? 'one' : idx === 1 ? 'two' : 'three' %> reveal"
+                  data-category="<%= item.category %>"
+                  data-title="<%= item.title %>"
+                  data-description="<%= item.description %>"
+                  data-image="<%= item.image %>">
+            <span class="portfolio-image">
+              <img src="<%= item.image %>" alt="<%= item.title %>" onerror="this.parentElement.classList.add('placeholder');this.remove()">
+              <span class="placeholder-label"><%- item.placeholderLabel %></span>
+            </span>
+            <span class="portfolio-meta">
+              <span><b><%= item.title %></b><small><%= item.categoryLabel %> / <%= item.year %></small></span>
+              <span class="round-arrow">↗</span>
+            </span>
+          </button>
+        <% }) %>
+      </div>
+      <p class="helper-note"></p>
+    </section>
+
+    <section class="package-section" id="packages">
+      <div class="section section-heading reveal"><div><p class="eyebrow"></p><h2>Your vision.<br><em>Our creative direction.</em></h2></div><p>Pilih paket yang sesuai kebutuhan. Detail pesanan akan ditampilkan sebelum kamu mengirim permintaan.</p></div>
+      <div class="section package-grid">
+        <% packages.forEach(function(pkg) { %>
+          <article class="package-card <%= pkg.isPopular ? 'package-featured' : '' %> reveal">
+            <% if (pkg.isPopular) { %>
+              <div class="popular-tag">MOST POPULAR ✳</div>
+            <% } %>
+            <div class="package-top"><span><%= pkg.badgeLabel %></span><span class="package-symbol"><%= pkg.symbol || '✳' %></span></div>
+            <h3><%= pkg.name %></h3>
+            <p><%= pkg.description %></p>
+            <div class="price">Rp<%= formatRupiah(pkg.price) %><span><%= pkg.period %></span></div>
+            <div class="package-feature-heading">LAYANAN UTAMA YANG DIDAPAT</div>
+            <ul>
+              <% pkg.mainFeatures.forEach(function(feat) { %>
+                <li><%= feat %></li>
+              <% }) %>
+            </ul>
+            <% if (pkg.detailFeatures.length) { %>
+              <details class="package-details">
+                <summary>Lihat Rincian Fitur <span aria-hidden="true">＋</span></summary>
+                <div class="package-details-content">
+                  <strong><%= pkg.detailHeading || 'DETAIL PAKET & REVISI' %></strong>
+                  <ul>
+                    <% pkg.detailFeatures.forEach(function(df) { %>
+                      <li><%= df %></li>
+                    <% }) %>
+                  </ul>
+                  <% if (pkg.detailNote) { %>
+                    <small class="package-note"><%= pkg.detailNote %></small>
+                  <% } %>
+                </div>
+              </details>
+            <% } %>
+            <button class="button <%= pkg.isPopular ? 'button-lime' : 'button-dark' %> add-package"
+                    data-package-id="<%= pkg.id %>"
+                    data-package="<%= pkg.name %>"
+                    data-price="<%= pkg.price %>">
+              Pilih Paket <span>↗</span>
+            </button>
+          </article>
+        <% }) %>
+      </div>
+
+      <div class="section cart-strip">
+        <div class="cart-strip-info"><span class="cart-icon">🛒</span><div><b>Project bag <span id="cartCount">0</span></b><small id="cartText">Belum ada paket dipilih</small><strong class="cart-total-inline" id="cartTotal">Rp0</strong></div></div>
+        <div class="cart-strip-actions"><button class="button button-outline-light" id="clearCart" type="button">Hapus Semua</button><button class="button button-lime" id="openCheckout" type="button">Checkout ↗</button></div>
+        <div class="cart-items" id="cartItems" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section faq-section" id="faq">
+      <div class="section-heading reveal"><div><p class="eyebrow"></p><h2>Frequently asked<br><em>questions.</em></h2></div><p>Masih ada yang ingin ditanyakan? Temukan jawaban singkat seputar layanan dan pemesanan Socialyze.</p></div>
+      <div class="faq-list reveal">
+        <% if (faqs && faqs.length) { %>
+          <% faqs.forEach(function(faq, idx) { %>
+            <details class="faq-item"><summary><span><%= String(idx + 1).padStart(2, '0') %></span> <%= faq.question %><b aria-hidden="true">＋</b></summary><div class="faq-answer"><p><%= faq.answer %></p></div></details>
+          <% }) %>
+        <% } else { %>
+          <p style="color:#6b574b;">Belum ada FAQ yang ditampilkan.</p>
+        <% } %>
+      </div>
+    </section>
+
+    <section class="section about-section" id="about"><div class="about-mark reveal"><%- (aboutContent ? aboutContent.markText : 'S✳C').replace('✳', '<span>✳</span>') %></div><div class="about-copy reveal"><p class="eyebrow"><%= aboutContent ? aboutContent.eyebrow : 'A LITTLE ABOUT US' %></p><h2><%= aboutContent ? aboutContent.headingLine1 : 'Creative minds.' %><br><em><%= aboutContent ? aboutContent.headingAccent : 'Real connection.' %></em></h2><p><%= aboutContent ? aboutContent.description : '' %></p><a class="text-link" href="<%= aboutContent ? aboutContent.ctaUrl : '#contact' %>"><%= aboutContent ? aboutContent.ctaText : 'Let’s make something ↗' %></a></div></section>
+
+    <section class="contact-section" id="contact"><div class="section contact-inner reveal"><div><p class="eyebrow">HAVE A PROJECT IN MIND?</p><h2>Let's make<br><em>noise together.</em></h2></div><div><p>Ceritakan ide kamu. Kita mulai dari obrolan sederhana.</p><button class="button button-lime" id="openConsultation" type="button">Mulai Konsultasi ↗</button><small>Isi formulir konsultasi langsung di website Socialyze.</small></div></div></section>
+
+    <section class="section latest-articles-section" id="latest-articles" aria-labelledby="latestArticlesTitle">
+      <div class="articles-topline">
+        <div>
+          <p class="eyebrow">INSIGHT &amp; INSPIRATION</p>
+          <h2 id="latestArticlesTitle">Wawasan untuk brand yang ingin bertumbuh</h2>
+        </div>
+        <a class="articles-view-all" href="/artikel/">Lihat Semua Artikel ↗</a>
+      </div>
+
+      <% if (articles.length) { %>
+        <div class="articles-grid">
+          <% articles.forEach(function(article) { %>
+            <% const articleHref = article.sourceUrl ? article.sourceUrl : ('/artikel/' + article.slug + '/'); %>
+            <% const imgSrc = article.uploadedImage || article.image || '/static/website/images/porto-1.jpg'; %>
+            <article class="article-card">
+              <a class="article-image"
+                 href="<%= articleHref %>"
+                 aria-label="Baca <%= article.title %>"
+                 <% if (article.sourceUrl) { %>target="_blank" rel="noopener noreferrer"<% } %>>
+                <img src="<%= imgSrc %>" alt="<%= article.title %>">
+              </a>
+              <div class="article-card-content">
+                <div class="article-meta">
+                  <span><%= article.category ? article.category.name : 'INSIGHT' %></span>
+                  <span><%= formatDateId(article.publishedAt || article.createdAt) %></span>
+                </div>
+                <h3><%= article.title %></h3>
+                <p><%= article.excerpt %></p>
+                <a class="article-read-link"
+                   href="<%= articleHref %>"
+                   <% if (article.sourceUrl) { %>target="_blank" rel="noopener noreferrer"<% } %>>
+                  Baca selengkapnya ↗
+                </a>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="articles-empty">
+          <span aria-hidden="true">✳</span>
+          <h3>Artikel terbaru sedang disiapkan.</h3>
+          <p>Silakan kembali lagi untuk membaca insight terbaru dari Socialyze.</p>
+        </div>
+      <% } %>
+    </section>
+  </main>
+
+  <footer class="socialyze-footer" id="footer">
+    <div class="footer-panel">
+      <div class="footer-upper">
+        <div class="footer-identity">
+          <a class="footer-brand" href="#home" aria-label="Socialyze beranda"><img src="/static/website/images/logo.png" alt="SOCIALYZE Creative Agency"></a>
+          <p>Digital agency untuk membantu brand tumbuh melalui strategi dan kreativitas.</p>
+          <div class="footer-socials" aria-label="Media sosial">
+            <a id="instagramLink" href="#contact" aria-label="Instagram" target="_blank" rel="noopener">◎</a>
+            <a href="#contact" aria-label="LinkedIn">in</a>
+            <a href="#contact" aria-label="TikTok">♪</a>
+          </div>
+        </div>
+        <div class="footer-column"><h3>Solutions</h3><a href="#services">Content Creation</a><a href="#services">Social Media Management</a><a href="#services">Digital Marketing</a><a href="#services">Branding &amp; Visual Design</a><a href="#packages">Paket Layanan</a></div>
+        <div class="footer-column"><h3>Company</h3><a href="#about">Tentang Kami</a><a href="#portfolio">Portofolio</a><a href="#about">Cara Kerja</a><a href="/artikel/">Artikel</a><a href="#contact">Mulai Kolaborasi</a></div>
+        <div class="footer-column"><h3>Support</h3><a href="#faq">FAQ</a><a href="#contact">Kontak</a><button type="button" id="footerConsultation">Konsultasi</button><a href="/staff-login/">Admin Access</a></div>
+      </div>
+      <div class="footer-wordmark" aria-hidden="true">Socialyze Creative</div>
+    </div>
+    <div class="footer-bottom"><p>© <span id="year"></span> Socialyze Creative. All rights reserved.</p><div><a href="#footer">Privacy Policy</a><a href="#footer">Cookie Policy</a></div></div>
+  </footer>
+
+  <!-- Portfolio Modal -->
+  <div class="modal-backdrop" id="portfolioModal" aria-hidden="true">
+    <div class="modal portfolio-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" data-close="portfolioModal" aria-label="Tutup">×</button>
+      <div class="modal-art" id="modalArt"><img id="modalImage" src="" alt=""></div>
+      <div class="modal-content">
+        <p class="eyebrow">SELECTED PROJECT</p>
+        <h2 id="modalTitle">Project title</h2>
+        <p id="modalDescription"></p>
+        <button class="button button-dark" data-close="portfolioModal">Tutup detail</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal-backdrop" id="checkoutModal" aria-hidden="true">
+    <div class="modal checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+      <button class="modal-close" data-close="checkoutModal" aria-label="Tutup">×</button>
+      <div class="checkout-head">
+        <p class="eyebrow">LET'S START A PROJECT</p>
+        <h2 id="checkoutTitle">Pesan <em>layanan.</em></h2>
+        <p>Lengkapi detail di bawah ini lalu lanjutkan ke halaman pembayaran pesanan Anda.</p>
+      </div>
+      <div id="checkoutError" class="inline-form-error" hidden></div>
+      <form id="checkoutForm">
+        <div class="checkout-layout">
+          <div class="form-fields">
+            <label>Nama lengkap<input name="name" required minlength="2" autocomplete="name" placeholder="Nama kamu"></label>
+            <label>Email aktif<input name="email" type="email" required autocomplete="email" placeholder="nama@email.com"></label>
+            <label>Nomor WhatsApp<input name="phone" type="tel" required autocomplete="tel" placeholder="08xxxxxxxxxx"></label>
+            <label>Catatan proyek<textarea name="notes" rows="3" placeholder="Ceritakan kebutuhan brand kamu (opsional)"></textarea></label>
+            <fieldset>
+              <legend>Pilih metode pembayaran</legend>
+              <label class="payment-option"><input type="radio" name="payment" value="QRIS (demo)" required><span><b>QRIS</b><small>Pembayaran instan scan QR</small></span><span class="payment-tag">INSTAN</span></label>
+              <label class="payment-option"><input type="radio" name="payment" value="Virtual Account (demo)"><span><b>Virtual Account</b><small>Nomor VA otomatis</small></span><span class="payment-tag">OTOMATIS</span></label>
+              <label class="payment-option"><input type="radio" name="payment" value="Transfer bank manual (demo)"><span><b>Transfer bank manual</b><small>Transfer ke rekening studio</small></span><span class="payment-tag">MANUAL</span></label>
+            </fieldset>
+          </div>
+          <aside class="order-summary">
+            <p class="eyebrow">ORDER SUMMARY</p>
+            <div id="summaryItems" class="summary-items"><p>Belum ada paket.</p></div>
+            <div class="summary-total"><span>Total pembayaran</span><strong id="summaryTotal">Rp0</strong></div>
+            <p class="summary-disclaimer">Setelah klik Lanjut ke Pembayaran, Anda akan diarahkan ke halaman konfirmasi pembayaran sebelum kembali ke website.</p>
+            <button class="button button-lime full-width" type="submit">LANJUT PEMBAYARAN ↗</button>
+            <button class="button button-cancel full-width" id="cancelCheckout" type="button">Batal checkout</button>
+          </aside>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Consultation Modal -->
+  <div class="modal-backdrop" id="consultationModal" aria-hidden="true">
+    <div class="modal checkout-modal" role="dialog" aria-modal="true" aria-labelledby="consultationTitle">
+      <button class="modal-close" data-close="consultationModal" aria-label="Tutup">×</button>
+      <div class="checkout-head">
+        <p class="eyebrow">LET'S TALK ABOUT YOUR BRAND</p>
+        <h2 id="consultationTitle">Ruang <em>konsultasi.</em></h2>
+        <p>Ceritakan kebutuhan kamu. Permintaan konsultasi akan dikirim ke tim Socialyze.</p>
+      </div>
+      <div id="consultationError" class="inline-form-error" hidden></div>
+      <form id="consultationForm">
+        <div class="consultation-form-grid">
+          <label>Nama lengkap<input name="name" required minlength="2" autocomplete="name" placeholder="Nama kamu"></label>
+          <label>Email aktif<input name="email" type="email" required autocomplete="email" placeholder="nama@email.com"></label>
+          <label>Jenis layanan<select name="service" required><option value="">Pilih layanan</option><option>Branding &amp; Visual Identity</option><option>Social Media Management</option><option>Content Creation</option><option>Campaign Kit</option><option>Lainnya / belum yakin</option></select></label>
+          <label>Estimasi anggaran<select name="budget" required><option value="">Pilih estimasi</option><option>Di bawah Rp750.000</option><option>Rp750.000–Rp1.500.000</option><option>Rp1.500.000–Rp2.500.000</option><option>Di atas Rp2.500.000</option><option>Perlu diskusi</option></select></label>
+          <label class="consultation-wide">Ceritakan kebutuhan proyek<textarea name="brief" rows="4" required minlength="10" placeholder="Contoh: Saya membutuhkan desain konten Instagram untuk brand makanan..."></textarea></label>
+        </div>
+        <p class="summary-disclaimer">Data konsultasi akan disimpan secara aman di database website.</p>
+        <button class="button button-lime full-width" type="submit">Kirim permintaan konsultasi ↗</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Success / Payment Result Modal -->
+  <div class="modal-backdrop" id="successModal" aria-hidden="true">
+    <div class="modal success-modal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+      <button class="modal-close" data-close="successModal" aria-label="Tutup">×</button>
+      <div class="success-mark" id="successMark">✓</div>
+      <p class="eyebrow" id="successEyebrow">PEMBAYARAN BERHASIL</p>
+      <h2 id="successTitle">Terima Kasih! Transaksi Berhasil.</h2>
+      <p id="successMessage">Pembayaran kamu telah berhasil diterima. Terima kasih telah mempercayakan kebutuhan digital brand kamu kepada Socialyze Creative Agency. Tim kami akan segera memproses pesananmu.</p>
+      <div class="reference-box"><small>NOMOR PESANAN</small><strong id="referenceId">SOC-000000</strong></div>
+      <p class="demo-warning" id="successExtraNote">Tim Socialyze akan segera menghubungi Anda untuk memulai proses kreatif.</p>
+      <div class="success-actions" id="successActions">
+        <a id="successPrimaryBtn" class="button button-lime full-width" href="<%= user ? (user.isStaff ? '/dashboard/' : '/my-dashboard/') : '/login/?next=%2Fmy-dashboard%2F' %>">Lihat Pesanan Saya ↗</a>
+        <form id="successRetryForm" method="post" action="" hidden style="margin:0;">
+          <button type="submit" class="button button-lime full-width">Bayar Ulang / Selesaikan Pembayaran ↗</button>
+        </form>
+        <button class="button button-dark full-width" data-close="successModal">Kembali ke Website</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.SOCIALYZE_USER = <%- JSON.stringify({
+      isAuthenticated: Boolean(user),
+      isStaff: Boolean(user && user.isStaff),
+      fullName: user ? ([user.firstName, user.lastName].filter(Boolean).join(' ') || user.username) : '',
+      email: user ? user.email : '',
+      phone: user ? (user.phone || '') : ''
+    }) %>;
+    window.SOCIALYZE_PAYMENT_RESULT = <%- JSON.stringify(
+      hasPaymentResult && paymentOrder
+        ? {
+            reference: paymentOrder.reference,
+            paymentStatus: paymentOrder.paymentStatus,
+            paymentLabel: paymentOrder.paymentLabel || paymentOrder.paymentMethod,
+            totalFormatted: 'Rp' + formatRupiah(paymentOrder.total),
+            dashboardUrl: user ? (user.isStaff ? '/dashboard/' : '/my-dashboard/') : '/login/?next=%2Fmy-dashboard%2F',
+            paymentUrl: '/payment/' + encodeURIComponent(paymentOrder.reference) + '/',
+            retryUrl: '/payment/' + encodeURIComponent(paymentOrder.reference) + '/retry/'
+          }
+        : null
+    ) %>;
+  </script>
+  <script src="/static/website/script.js"></script>
+  <script type="module" src="/static/website/3d-scene.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<%- include('partials/auth_header', { pageTitle, extraBodyClass: 'admin-profile-page' }) %>
+
+<p class="eyebrow">ADMIN ACCOUNT</p>
+<h1><%= heading %></h1>
+<p>Perbarui informasi akun admin yang sedang login.</p>
+
+<form method="post" action="/admin-profile/">
+  <label for="firstName">Nama depan</label>
+  <input id="firstName" name="firstName" value="<%= user.firstName || '' %>">
+
+  <label for="lastName">Nama belakang</label>
+  <input id="lastName" name="lastName" value="<%= user.lastName || '' %>">
+
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" value="<%= user.email || '' %>" required>
+
+  <label for="phone">Nomor telepon / WhatsApp</label>
+  <input id="phone" name="phone" value="<%= user.phone || '' %>">
+
+  <label for="newPassword">Kata sandi baru (opsional)</label>
+  <input id="newPassword" name="newPassword" type="password" placeholder="Kosongkan jika tidak ingin mengubah kata sandi">
+
+  <div class="auth-actions">
+    <button type="submit">Simpan profil admin</button>
+    <a href="<%= backUrl %>">Kembali ke dashboard</a>
+  </div>
+</form>
+
+<%- include('partials/auth_footer') %>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= pageTitle %> — Socialyze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+  <style>
+    .admin-form-grid { display: grid; gap: 16px; }
+    .admin-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .admin-form-grid label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: #430709; }
+    .admin-form-grid input:not([type="checkbox"]), .admin-form-grid textarea, .admin-form-grid select {
+      width: 100%; padding: 11px 13px; border: 1px solid rgba(67,7,9,0.22); border-radius: 6px; background: #fff; color: #291b14; font: 14px 'Space Grotesk', sans-serif;
+    }
+    .editor-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .editor-toolbar button {
+      border: 1px solid rgba(67,7,9,0.22); background: #f7f0d2; color: #430709; border-radius: 5px; padding: 6px 10px; font: 600 12px 'Space Grotesk', sans-serif; cursor: pointer;
+    }
+    .editor-toolbar button:hover { background: #d5de85; }
+    @media (max-width: 640px) { .admin-form-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+  <%- include('partials/admin_sidebar', { activeNav: 'articles' }) %>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <button class="admin-mobile-toggle" id="adminMenuToggle" type="button">☰</button>
+      <div class="admin-breadcrumb">SOCIALYZE <span>/</span> ADMIN <span>/</span> <%= pageTitle.toUpperCase() %></div>
+      <a class="admin-view-site" href="/dashboard/articles/">← Kembali</a>
+    </header>
+
+    <div class="admin-content-wrap">
+      <% if (messages && messages.length) { %>
+        <div class="admin-alerts">
+          <% messages.forEach(function(msg) { %>
+            <div class="admin-alert <%= msg.type === 'error' ? 'error' : '' %>"><%= msg.text %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <section class="admin-panel" style="max-width:860px;">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">KELOLA ARTIKEL</p>
+            <h2><%= pageTitle %></h2>
+          </div>
+        </div>
+
+        <form method="post" action="<%= actionUrl %>" enctype="multipart/form-data" class="admin-form-grid">
+          <label>Judul Artikel *
+            <input name="title" value="<%= article.title %>" required placeholder="Masukkan judul artikel">
+          </label>
+
+          <div class="admin-form-row">
+            <label>Kategori
+              <select name="category">
+                <option value="">Pilih kategori</option>
+                <% categories.forEach(function(cat) { %>
+                  <option value="<%= cat.id %>" <%= article.categoryId === cat.id ? 'selected' : '' %>><%= cat.name %></option>
+                <% }) %>
+              </select>
+            </label>
+            <label>Status Artikel
+              <select name="status">
+                <option value="published" <%= article.status === 'published' ? 'selected' : '' %>>Published</option>
+                <option value="draft" <%= article.status === 'draft' ? 'selected' : '' %>>Draft</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="admin-form-row">
+            <label>Nama Penulis
+              <input name="author" value="<%= article.author || 'Socialyze Team' %>">
+            </label>
+            <label>Tanggal Publikasi
+              <input name="published_at" type="datetime-local" value="<%= article.publishedAt ? article.publishedAt.slice(0,16) : '' %>">
+            </label>
+          </div>
+
+          <label>Ringkasan Artikel *
+            <textarea name="excerpt" rows="3" required placeholder="Tuliskan ringkasan singkat artikel"><%= article.excerpt %></textarea>
+          </label>
+
+          <div>
+            <label style="margin-bottom:6px;display:block;">Isi Artikel *</label>
+            <div class="editor-toolbar" id="editorToolbar">
+              <button type="button" data-tag="p">Paragraf</button>
+              <button type="button" data-tag="h2">H2</button>
+              <button type="button" data-tag="h3">H3</button>
+              <button type="button" data-tag="strong">Tebal</button>
+              <button type="button" data-tag="em">Miring</button>
+              <button type="button" data-tag="ul">Bullet List</button>
+              <button type="button" data-tag="blockquote">Kutipan</button>
+              <button type="button" id="insertLinkBtn">Tautan</button>
+            </div>
+            <textarea id="articleBody" name="body" rows="12" required style="width:100%;padding:12px;border:1px solid rgba(67,7,9,0.22);border-radius:6px;font:14px 'Space Grotesk',sans-serif;"><%= article.body %></textarea>
+          </div>
+
+          <label>Thumbnail Artikel (maks 5 MB)
+            <input type="file" name="uploaded_image" id="thumbInput" accept="image/*">
+          </label>
+
+          <% if (article.uploadedImage || article.image) { %>
+            <div>
+              <img src="<%= article.uploadedImage || article.image %>" alt="" style="max-width:240px;border-radius:8px;border:1px solid rgba(67,7,9,0.16);">
+              <% if (isEdit) { %>
+                <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:500;">
+                  <input type="checkbox" name="clear_image"> Hapus thumbnail saat ini
+                </label>
+              <% } %>
+            </div>
+          <% } %>
+          <img id="imagePreview" hidden alt="Preview thumbnail" style="max-width:240px;border-radius:8px;">
+
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+            <a href="/dashboard/articles/" class="admin-delete-button" style="text-decoration:none;color:#430709;border-color:rgba(67,7,9,0.2);">Batal</a>
+            <button type="submit" class="admin-primary-button"><%= buttonText %></button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const bodyField = document.getElementById('articleBody');
+  document.querySelectorAll('#editorToolbar [data-tag]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tag = btn.dataset.tag;
+      const start = bodyField.selectionStart;
+      const end = bodyField.selectionEnd;
+      const selected = bodyField.value.substring(start, end) || 'Teks di sini';
+      const replacement = tag === 'ul'
+        ? `<ul>\n  <li>${selected}</li>\n</ul>`
+        : `<${tag}>${selected}</${tag}>`;
+      bodyField.setRangeText(replacement, start, end, 'end');
+      bodyField.focus();
+    });
+  });
+
+  document.getElementById('insertLinkBtn')?.addEventListener('click', () => {
+    const start = bodyField.selectionStart;
+    const end = bodyField.selectionEnd;
+    const selected = bodyField.value.substring(start, end) || 'Teks tautan';
+    bodyField.setRangeText(`<a href="https://socialyze.id">${selected}</a>`, start, end, 'end');
+    bodyField.focus();
+  });
+
+  const thumbInput = document.getElementById('thumbInput');
+  const preview = document.getElementById('imagePreview');
+  thumbInput?.addEventListener('change', () => {
+    const f = thumbInput.files?.[0];
+    if (!f) { preview.hidden = true; return; }
+    preview.src = URL.createObjectURL(f);
+    preview.hidden = false;
+  });
+})();
+</script>
+</body>
+</html>

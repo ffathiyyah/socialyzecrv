@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= pageTitle %> — Socialyze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+  <style>
+    .admin-form-grid { display: grid; gap: 16px; }
+    .admin-form-grid label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: #430709; }
+    .admin-form-grid input:not([type="checkbox"]), .admin-form-grid textarea, .admin-form-grid select {
+      width: 100%; padding: 11px 13px; border: 1px solid rgba(67,7,9,0.22); border-radius: 6px; background: #fff; color: #291b14; font: 14px 'Space Grotesk', sans-serif;
+    }
+    .admin-check-row { display: flex !important; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body class="admin-page">
+<div class="admin-shell">
+  <%- include('partials/admin_sidebar', { activeNav: 'faqs' }) %>
+
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <button class="admin-mobile-toggle" id="adminMenuToggle" type="button">☰</button>
+      <div class="admin-breadcrumb">SOCIALYZE <span>/</span> ADMIN <span>/</span> <%= pageTitle.toUpperCase() %></div>
+      <a class="admin-view-site" href="/dashboard/faqs/">← Kembali</a>
+    </header>
+
+    <div class="admin-content-wrap">
+      <% if (messages && messages.length) { %>
+        <div class="admin-alerts">
+          <% messages.forEach(function(msg) { %>
+            <div class="admin-alert <%= msg.type === 'error' ? 'error' : '' %>"><%= msg.text %></div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <section class="admin-panel" style="max-width:780px;">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-eyebrow">KELOLA FAQ</p>
+            <h2><%= pageTitle %></h2>
+          </div>
+        </div>
+
+        <form method="post" action="<%= actionUrl %>" class="admin-form-grid">
+          <label>Pertanyaan *
+            <input name="question" value="<%= faq.question %>" required placeholder="Contoh: Berapa lama pengerjaan desain branding?">
+          </label>
+          <label>Jawaban *
+            <textarea name="answer" rows="5" required placeholder="Tuliskan jawaban lengkap yang mudah dipahami calon klien"><%= faq.answer %></textarea>
+          </label>
+          <label>Urutan Tampilan
+            <input name="displayOrder" type="number" min="0" value="<%= faq.displayOrder %>">
+          </label>
+          <label class="admin-check-row">
+            <input type="checkbox" name="isActive" <%= faq.isActive ? 'checked' : '' %>>
+            Aktifkan &amp; tampilkan FAQ ini di halaman utama website
+          </label>
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+            <a href="/dashboard/faqs/" class="admin-delete-button" style="text-decoration:none;color:#430709;border-color:rgba(67,7,9,0.2);">Batal</a>
+            <button type="submit" class="admin-primary-button"><%= buttonText %></button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="admin-sidebar-scrim" id="adminSidebarScrim"></div>
+<script>
+(() => {
+  const s = document.getElementById('adminSidebar'), t = document.getElementById('adminMenuToggle'), sc = document.getElementById('adminSidebarScrim');
+  t?.addEventListener('click', () => { const o = s.classList.toggle('is-open'); sc?.classList.toggle('is-visible', o); });
+  sc?.addEventListener('click', () => { s?.classList.remove('is-open'); sc?.classList.remove('is-visible'); });
+})();
+</script>
+</body>
+</html>

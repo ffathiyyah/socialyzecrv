@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login — Socialyze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/website/style.css">
+</head>
+<body class="admin-page">
+  <header class="site-header">
+    <a class="brand" href="/">
+      <img src="/static/website/images/logo.png" alt="">
+      <span class="brand-copy"><strong>SOCIALYZE</strong><small>ADMIN ACCESS</small></span>
+    </a>
+    <a class="button button-dark" href="/">← Kembali ke website</a>
+  </header>
+
+  <main class="admin-wrap">
+    <section class="admin-login">
+      <p class="eyebrow">PRIVATE AREA / ADMIN AUTH</p>
+      <h1>Admin <em>dashboard.</em></h1>
+      <p>Masuk menggunakan akun administrator Socialyze.</p>
+      <% if (error) { %>
+        <p class="login-error"><%= error %></p>
+      <% } %>
+      <form method="post" action="/staff-login/">
+        <input type="hidden" name="next" value="<%= nextUrl || '/dashboard/' %>">
+        <label>Username<input id="staffUser" name="username" autocomplete="username" required></label>
+        <label>Password<input id="staffPass" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="button button-dark full-width" type="submit">Masuk dashboard ↗</button>
+      </form>
+      <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;">
+        <small>Akun admin: <code>admin</code> / <code>admin123</code></small>
+        <button type="button" onclick="document.getElementById('staffUser').value='admin';document.getElementById('staffPass').value='admin123';" style="border:1px solid #430709;background:#fff;color:#430709;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;">
+          Isi Admin Demo
+        </button>
+      </div>
+      <div style="margin-top:10px;">
+        <a href="/login/" style="font-size:12px;color:#6b0b0d;">Login sebagai Pelanggan →</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
